@@ -1,156 +1,279 @@
-# SimCricketX
+<div align="center">
 
-**The cricket simulator that plays every ball.**
+# 🏏 SimCricketX
 
-SimCricketX lets you build a squad, set the conditions, and watch a full match unfold — delivery by delivery — with real tactical decisions, live scorecards, and stats that persist across your career. Five formats. Full tournaments. Your teams. Your rules.
+### **Build a squad. Read the pitch. Play every ball.**
 
-[**Play now →**](https://simcricketx.app/) · [Report an issue](https://github.com/ManishYelam/SimCricketX/issues) · [MIT License](LICENSE)
+*The browser-based cricket simulator that plays five formats, runs full tournaments, and keeps a career — delivery by delivery.*
 
-[![CI](https://github.com/ManishYelam/SimCricketX/actions/workflows/ci.yml/badge.svg)](https://github.com/ManishYelam/SimCricketX/actions/workflows/ci.yml)
+<br/>
 
----
+[![Live App](https://img.shields.io/badge/▶%20Play%20Now-simcricketx.app-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://simcricketx.app/)
+[![CI](https://img.shields.io/github/actions/workflow/status/ManishYelam/SimCricketX/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ManishYelam/SimCricketX/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3b82f6?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
-## What you can do
+<br/>
 
-### Play five formats of cricket
-
-| Format | Structure | The experience |
-|---|---|---|
-| **T20** | 20 overs per side | Powerplay aggression, death-over pressure, Impact Player calls, and four-over bowling limits. |
-| **T10** | 10 overs per side | Maximum intensity — three-over powerplay, two-over bowling quotas, and every ball matters from ball one. |
-| **List A** | 40 or 50 overs | Longer innings construction, fielding phases, and the patience to build a total or pace a chase. |
-| **The Hundred** | 100 balls per side | Five-ball sets, end changes, manual fielding timeouts, and 25-ball powerplay windows. |
-| **First-Class** | 4–5 day matches | Sessions, declarations, follow-ons, pitch wear, weather, and the possibility of a draw. |
-
-Each format has its own tactical logic, scoring behaviour, and presentation. Stats are kept separate — a Hundred appearance does not count as a T20 match in your career records.
+</div>
 
 ---
 
-### Build teams with real depth
+## 🎮 What is SimCricketX?
 
-Create squads with batting, bowling, and fielding ratings. Assign roles, bowling styles, batting orders, and playing-XI selections. Format profiles keep your T20 and List A squads independent — the same player can have different ratings and selections in each.
+SimCricketX is a **full-featured cricket simulation platform** you run in your browser. Pick your teams, set the conditions, and watch a match unfold ball by ball — with real commentary, live scorecards, tactical decisions, and stats that persist across your entire career.
 
-The **player pool** separates shared master players from your own custom players and rating overrides. Import players in bulk from JSON or CSV, search and filter by role or format, and reuse player identities across multiple teams without linking their stats.
+No downloads. No installs. Just cricket.
 
----
-
-### Shape the match before the first ball
-
-Set the **pitch** — Green, Dry, Hard, Flat, or Dead — and choose your ground conditions. Pick between day and day/night play. Every choice feeds into the simulation: a Green surface rewards seam bowling early; a Dead pitch turns a First-Class match into a run feast. Conditions evolve as the game progresses — pitch wear, dew, and weather can change the contest.
-
-Before the first ball is bowled, you have already made decisions that matter.
+<br/>
 
 ---
 
-### Watch it unfold, ball by ball
+## 🏟️ Five Formats. One Engine.
 
-The live match screen gives you:
+<table>
+<tr>
+<td align="center" width="20%">
 
-- **Ball-by-ball commentary** as each delivery plays out
-- **Live batting and bowling figures** updating in real time
-- **Partnerships, wagon wheel, Manhattan chart, and innings comparison curves**
-- **Tactical prompts** — in manual mode, you choose the batting approach and select your bowlers; in auto mode, the captain handles it
+### ⚡ T10
+*10 overs per side*
 
-Rain interruptions reduce allocations and revise targets using an embedded D/L Standard Edition approximation. Tied limited-overs games go to Super Overs or Hundred Super Fives depending on the format and competition rules.
+Three-over powerplay. Two-over bowling limits. Every ball is a match-defining moment.
 
-For a different kind of match, enable **dramatic scenarios** or load a **historical story pack** — including an India–Pakistan 2022 T20 World Cup tension arc — that steers the pressure without replaying a fixed scorecard.
+</td>
+<td align="center" width="20%">
+
+### 🔥 T20
+*20 overs per side*
+
+Powerplay strategy, death-over pressure, Impact Player calls, and four-over quotas.
+
+</td>
+<td align="center" width="20%">
+
+### 🏅 List A
+*40 or 50 overs*
+
+Longer innings construction, fielding phases, and the patience to build or chase a total.
+
+</td>
+<td align="center" width="20%">
+
+### 💯 The Hundred
+*100 balls per side*
+
+Five-ball sets, end changes, manual fielding timeouts, and 25-ball powerplay windows.
+
+</td>
+<td align="center" width="20%">
+
+### 🎩 First-Class
+*4–5 day matches*
+
+Sessions, declarations, follow-ons, pitch wear, weather, and the possibility of a draw.
+
+</td>
+</tr>
+</table>
+
+Stats are kept separate per format — a Hundred appearance never counts as a T20 career match.
+
+<br/>
 
 ---
 
-### Run full tournaments and tours
+## ✨ Feature Highlights
 
-The tournament engine supports seven competition structures:
+<table>
+<tr>
+<td width="50%">
 
-- Single and double round-robin leagues
+### 🧑‍🤝‍🧑 Build Teams With Real Depth
+- Format-specific squad profiles (T20, List A, T10, Hundred, FC)
+- Per-player batting, bowling & fielding ratings
+- Custom bowling styles, roles, batting orders
+- Shared **player pool** with master players + overrides
+- Bulk import via JSON or CSV
+
+</td>
+<td width="50%">
+
+### 🌦️ Shape the Match Before Ball One
+- **5 pitch types** — Green · Dry · Hard · Flat · Dead
+- Day and Day/Night settings
+- Ground condition configuration per format
+- Pitch wear, dew, and weather during play
+- Rain interruptions with D/L target revisions
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 📺 Live Match Experience
+- Ball-by-ball commentary with delivery speed & variation
+- Batting and bowling figures updating in real time
+- Wagon wheel, Manhattan chart, partnerships
+- Innings comparison curves
+- **Manual or auto** tactical decisions
+
+</td>
+<td width="50%">
+
+### 🏆 Full Tournament Engine
+- Single / double round-robin leagues
 - Knockout brackets with byes
-- Round-robin into semifinals and final
-- IPL-style playoffs (Q1, Eliminator, Q2, Final)
+- Round-robin → semis → final
+- IPL-style playoffs (Q1 · Eliminator · Q2 · Final)
 - Custom two-team series
+- Re-simulate any fixture — standings auto-update
 
-Fixtures, standings, and player statistics all connect to the match engine. Re-simulate any fixture and the result propagates — standings, net run rate, and dependent playoff ties all update automatically.
+</td>
+</tr>
+<tr>
+<td width="50%">
 
-**Tours** bring multiple series between two teams into one schedule. Mix formats, validate squad readiness, reorder series before play starts, and track results and leaders across the full tour.
+### 🌍 Multi-Format Tours
+- Chain multiple series between two teams
+- Mix formats in one tour schedule
+- Track results and leaders across the full tour
+- Validate squad readiness before play
+
+</td>
+<td width="50%">
+
+### 📊 Persistent Career Stats
+- Full scorecards — batting, bowling, partnerships, FoW
+- Player profiles with cross-format career records
+- Team head-to-head history
+- List A stats filterable by scheduled length
+- Scorecard image exports & data exports
+
+</td>
+</tr>
+</table>
+
+<br/>
 
 ---
 
-### Keep a career
+## 🎬 Dramatic Scenarios & Story Packs
 
-Every match you play is archived. After the final ball:
+Enable **dramatic mode** for pressure-driven matches, or load a **historical story pack** to recreate iconic moments with your own teams.
 
-- Full scorecard with batting, bowling, partnerships, and fall of wickets
-- Player profiles with career statistics across all formats
-- Team head-to-head records and format comparisons
-- Cross-format player comparisons filtered by what was actually played
-- List A stats filterable by original scheduled length (40 or 50 overs), even after rain reductions
-- Scorecard image exports and match data exports
+> 🇮🇳🆚🇵🇰 **Included:** India–Pakistan 2022 T20 World Cup tension arc — your teams, their pressure corridors.
 
-Your career is a living record. It grows with every match, tournament, and tour.
+Story packs steer score and wicket corridors rather than replaying a fixed scorecard — the drama is real, the result is yours.
+
+<br/>
 
 ---
 
-### A community and platform around the game
+## 👥 Community & Platform
 
-- **Community board** — post, comment, vote, mention other players, and share screenshots. Posts are visible to the community; mentions send notifications.
-- **Guided walkthroughs** — first-time tours for every major part of the app, so you are never left guessing.
-- **Account management** — sessions, notifications, password, and profile settings.
+| Feature | Description |
+|---|---|
+| 💬 **Community Board** | Post, comment, vote, mention players, share screenshots |
+| 🔔 **Notifications** | @-mention alerts, match updates |
+| 🧭 **Guided Walkthroughs** | First-time tours for every major part of the app |
+| 🔐 **Accounts** | Sessions, profile settings, password management |
+
+<br/>
 
 ---
 
-## Get started
+## 🚀 Get Started
 
-### Play online
+### ▶️ Play Online — No Setup Needed
 
-No setup needed. Create an account and start playing at [simcricketx.app](https://simcricketx.app/).
+**[simcricketx.app →](https://simcricketx.app/)**  
+Create a free account and start your first match in under a minute.
 
-### Run locally
+<br/>
 
-Requires Python 3.11.
+### 💻 Run Locally
+
+Requires **Python 3.11**.
 
 ```bash
 git clone https://github.com/ManishYelam/SimCricketX.git
 cd SimCricketX
 python3.11 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python app.py
 ```
 
-Open [localhost:7860](http://localhost:7860). The app creates a local database (`cricket_sim.db`) and runs any pending setup automatically.
+Open **[localhost:7860](http://localhost:7860)** — the app creates a local database and runs setup automatically.
 
-Configuration lives in `config/config.yaml` and optional environment variables. See [`.env.example`](.env.example) for available settings including email and webhook integration.
+Configuration lives in `config/config.yaml` and optional environment variables. See [`.env.example`](.env.example) for email and webhook settings.
+
+<br/>
 
 ---
 
-## For developers
+## 🛠️ For Developers
+
+<details>
+<summary><b>Stack & Architecture</b></summary>
+
+<br/>
 
 SimCricketX is a **Flask modular monolith** — Jinja templates, plain JavaScript, and a Python simulation engine with no separate frontend build step.
 
 | Layer | Stack |
 |---|---|
-| Web | Flask, Jinja2, JavaScript, Chart.js |
-| Simulation | Python, NumPy, Pandas, YAML config |
-| Persistence | SQLAlchemy, SQLite, match JSON files |
-| Live delivery | Flask-SocketIO, gevent WebSocket worker |
-| Auth & security | Flask-Login, Flask-WTF, Flask-Limiter |
-| Testing | pytest, Node test runner |
-| Deployment | Gunicorn, Docker, GitHub Actions, systemd |
+| 🌐 Web | Flask, Jinja2, JavaScript, Chart.js |
+| 🎲 Simulation | Python, NumPy, Pandas, YAML config |
+| 🗄️ Persistence | SQLAlchemy, SQLite, match JSON files |
+| ⚡ Live delivery | Flask-SocketIO, gevent WebSocket worker |
+| 🔒 Auth & security | Flask-Login, Flask-WTF, Flask-Limiter |
+| 🧪 Testing | pytest, Node test runner |
+| 🚢 Deployment | Gunicorn, Docker, GitHub Actions, systemd |
 
-The delivery model, match lifecycle, and all format logic live in `engine/`. Routes are in `routes/`. See [the architecture notes](docs/) and format-specific docs for [T10](docs/t10.md) and [The Hundred](docs/HUNDRED.md).
+The delivery model, match lifecycle, and all format logic live in `engine/`. Routes are in `routes/`. See [T10 notes](docs/t10.md) and [Hundred rules](docs/HUNDRED.md) for format-specific details.
 
-The test suite covers bowling allocations, free hits, rain interruptions, innings transitions, snapshot restoration, fixture reversal, delivery transport parity, and authentication — not just route responses.
+</details>
+
+<details>
+<summary><b>Running Tests</b></summary>
+
+<br/>
 
 ```bash
-# Full test suite
+# Full Python suite
 python -m pytest
+
+# Focused rules & delivery-recovery checks
+python -m pytest -o addopts='' \
+  tests/test_cricket_math.py tests/test_match_delivery.py \
+  tests/test_t10.py tests/test_hundred.py
 
 # JavaScript regressions
 node --test tests/*.test.cjs tests/js/*.test.cjs
 ```
 
-Pull requests should include regressions for affected rules and seeded calibration benchmarks for any scoring changes. See [AGENTS.md](AGENTS.md) for local development conventions and test account setup.
+</details>
+
+<details>
+<summary><b>Contributing</b></summary>
+
+<br/>
+
+- **Engine changes** — add regressions for the affected rule; use seeded benchmarks for scoring changes
+- **Persistence changes** — include migration verification
+- **Live interactions** — consider both HTTP and WebSocket paths, retries, and resume behaviour
+
+Open an [issue](https://github.com/ManishYelam/SimCricketX/issues) or pull request describing the behaviour changed and the validation performed. See [AGENTS.md](AGENTS.md) for local dev conventions and test account setup.
+
+</details>
+
+<br/>
 
 ---
 
-## License
+<div align="center">
 
-SimCricketX is available under the [MIT License](LICENSE).
+Made with ❤️ for cricket fans · [MIT License](LICENSE) · [Report an issue](https://github.com/ManishYelam/SimCricketX/issues)
+
+</div>
