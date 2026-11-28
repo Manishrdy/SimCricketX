@@ -29,6 +29,30 @@ No downloads. No installs. Just cricket.
 
 ---
 
+## 📸 Screenshots & Demo
+
+<div align="center">
+
+| 🏏 Live Match | 📊 Scorecard |
+|:---:|:---:|
+| ![Live match screen](docs/screenshots/live-match.png) | ![Scorecard](docs/screenshots/scorecard.png) |
+
+| 🏆 Tournament Standings | 🧑‍🤝‍🧑 Team Builder |
+|:---:|:---:|
+| ![Tournament standings](docs/screenshots/tournament.png) | ![Team builder](docs/screenshots/team-builder.png) |
+
+</div>
+
+> 📁 **To add screenshots:** drop PNG/GIF files into `docs/screenshots/` and commit them.  
+> Suggested filenames: `live-match.png` · `scorecard.png` · `tournament.png` · `team-builder.png`  
+> A short screen recording saved as `demo.gif` works great as a banner too.
+
+**Want to see it live first?** → [simcricketx.app](https://simcricketx.app/)
+
+<br/>
+
+---
+
 ## 🏟️ Five Formats. One Engine.
 
 <table>
