@@ -10,7 +10,7 @@
 
 [![Live App](https://img.shields.io/badge/▶%20Play%20Now-simcricketx.app-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://simcricketx.app/)
 [![CI](https://img.shields.io/github/actions/workflow/status/ManishYelam/SimCricketX/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ManishYelam/SimCricketX/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11-3b82f6?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
 <br/>
@@ -302,6 +302,6 @@ Open an [issue](https://github.com/ManishYelam/SimCricketX/issues) or pull reque
 
 <div align="center">
 
-Made with ❤️ for cricket fans · [MIT License](LICENSE) · [Report an issue](https://github.com/ManishYelam/SimCricketX/issues)
+Made with ❤️ for cricket fans · [Apache-2.0 License](LICENSE) · [Report an issue](https://github.com/ManishYelam/SimCricketX/issues)
 
 </div>
