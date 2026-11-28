@@ -1,0 +1,27 @@
+# Simulation presets, not measured player speeds. Displayed values are release speeds.
+version: 1
+enabled: true
+# Probabilities are [slower, quicker]; the remainder is stock.
+formats:
+  T20: [0.12, 0.08]
+  T10: [0.16, 0.08]
+  Hundred: [0.14, 0.08]
+  ListA: [0.09, 0.06]
+  FC: [0.04, 0.05]
+# Additive probability adjustments, never multipliers on release speed.
+pitches:
+  Green: [-0.03, 0.0]
+  Hard: [0.0, 0.03]
+  Dry: [0.04, 0.0]
+  Flat: [0.0, 0.0]
+  Dead: [0.06, -0.02]
+# stock/slower/quicker bounds; standard deviation; slower target reduction.
+styles:
+  Fast: {stock: [140, 153], slower: [112, 139], quicker: [144, 156], deviation: 1.8, reduction: 19}
+  Fast-medium: {stock: [132, 145], slower: [105, 131], quicker: [136, 148], deviation: 1.8, reduction: 18}
+  Medium-fast: {stock: [123, 137], slower: [99, 122], quicker: [127, 140], deviation: 1.7, reduction: 17}
+  Medium: {stock: [108, 125], slower: [88, 107], quicker: [112, 128], deviation: 1.6, reduction: 15}
+  Off spin: {stock: [78, 94], slower: [65, 83], quicker: [86, 101], deviation: 1.5, reduction: 8}
+  Finger spin: {stock: [78, 94], slower: [65, 83], quicker: [86, 101], deviation: 1.5, reduction: 8}
+  Leg spin: {stock: [74, 91], slower: [62, 80], quicker: [83, 98], deviation: 1.5, reduction: 8}
+  Wrist spin: {stock: [74, 91], slower: [62, 80], quicker: [83, 98], deviation: 1.5, reduction: 8}

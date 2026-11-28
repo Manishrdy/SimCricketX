@@ -83,6 +83,8 @@ _CORRECT_TOSS_CHOICE: dict = {
 
 # Guard console output on Windows consoles that choke on emoji/unicode.
 from engine.commentary_engine import CommentaryEngine
+from engine.bowling_speed import new_state as new_speed_state, attach_speed
+from engine.delivery_commentary import delivery_heading
 
 def safe_print(*args, **kwargs):
     # Suppress high-volume simulation debug output in production by default.
@@ -564,6 +566,8 @@ class Match(CaptaincyMixin, HundredPresentation):
 
         # Initialize Commentary Engine
         self.commentary_engine = CommentaryEngine()
+        # Reading RNG state consumes no simulation draws. Freeze presets per match.
+        self.bowling_speed_state = new_speed_state(random.getstate())
 
         # Initialize Scenario Engine (if scenario_mode is set)
         self.scenario_mode = match_data.get("scenario_mode", None)
@@ -3581,6 +3585,17 @@ class Match(CaptaincyMixin, HundredPresentation):
 
         # Fallback
         return f"Wicket! {desc}"
+
+    def _attach_delivery_speed(self, outcome, bowler, team):
+        # Lazy initialization also supports pre-feature in-memory/checkpoint matches.
+        if not hasattr(self, 'bowling_speed_state'):
+            self.bowling_speed_state = new_speed_state(random.getstate())
+        side = 'home' if team is self.home_xi else 'away'
+        identity = bowler.get('player_id') or bowler.get('id')
+        if identity is None:
+            identity = next((i for i, player in enumerate(team) if player is bowler), bowler['name'])
+        attach_speed(self.bowling_speed_state, outcome, f'{side}:{identity}',
+                     bowler.get('bowling_type'), self.pitch, self.fmt.name)
 
     def _apply_run_out(self, outcome, extra, commentary_line):
         """
@@ -8215,6 +8230,8 @@ class Match(CaptaincyMixin, HundredPresentation):
                 and outcome.get("wicket_type") == "Run Out"):
             outcome.setdefault("dismissed_end", random.choice(["striker", "non_striker"]))
 
+        self._attach_delivery_speed(outcome, self.current_bowler, self.bowling_team)
+
         # 🎙️ COMMENTARY REVAMP INTEGRATION
         if hasattr(self, 'commentary_engine'):
             # Enrich outcome with context for the engine
@@ -8463,6 +8480,12 @@ class Match(CaptaincyMixin, HundredPresentation):
         # bowled before the over's first legal ball.
 
         commentary_line = f"{ball_number} {self.current_bowler['name']} to {self.current_striker['name']} - "
+        # Limited-overs main-innings run-outs credit one completed run;
+        # FC and Super Overs carry their own resolved completed-run count.
+        label_outcome = outcome
+        if not self.is_fc and wicket and outcome.get('wicket_type') == 'Run Out':
+            label_outcome = dict(outcome, completed_runs=1)
+        commentary_line += delivery_heading(label_outcome)
         pending_decision_for_response = None
 
         # A5: Free hit - prepend indicator (dismissal conversion already
@@ -8835,13 +8858,9 @@ class Match(CaptaincyMixin, HundredPresentation):
                     # No Ball with 0 bat runs = dot ball for the batsman
                     self.batsman_stats[self.current_striker["name"]]["dots"] += 1
 
-                if self.is_fc:
-                    detail = ", ".join(f"{v} {k}" for k, v in outcome["extra_components"].items())
-                    commentary_line += f"{detail}; {bat_runs} off the bat."
-                else:
-                    commentary_line += f"No Ball + {bat_runs} run(s), {outcome.get('bat_description', '')}"
+                commentary_line += outcome.get('bat_description') or outcome.get('description', '')
             else:
-                commentary_line += f"{runs} run(s), {outcome['description']}"
+                commentary_line += outcome['description']
             self.commentary.append(commentary_line)
 
             # A3: Strike rotates on odd runs for all delivery types
@@ -9821,6 +9840,7 @@ class Match(CaptaincyMixin, HundredPresentation):
                 outcome["type"] = "extra" if outcome.get("is_extra") else "run"
                 outcome.pop("fielder_name", None)
                 outcome["description"] = "Free hit! Batter survives."
+        self._attach_delivery_speed(outcome, self.super_over_bowler, self.super_over_bowling_team)
         self._captain_record(outcome, shootout=True)
         self.super_over_ball_history.append(make_ball_event(outcome))
 
@@ -9833,6 +9853,8 @@ class Match(CaptaincyMixin, HundredPresentation):
         if self.is_hundred and extra:
             display_ball += {"Wide": " WD", "No Ball": " NB"}.get(extra_type, "")
         commentary_prefix = f"{display_ball} {self.super_over_bowler['name']} to {self.super_over_current_striker['name']} - "
+
+        commentary_prefix += delivery_heading(outcome)
 
         if hasattr(self, 'commentary_engine'):
             # Enrich outcome with context for the commentary engine
@@ -9861,7 +9883,7 @@ class Match(CaptaincyMixin, HundredPresentation):
 
             new_text = self.commentary_engine.get_commentary(outcome, so_comm_state)
             if new_text:
-                commentary_line = f"{commentary_prefix}{runs} run(s), {new_text}"
+                commentary_line = f"{commentary_prefix}{new_text}"
             else:
                 commentary_line = f"{commentary_prefix}{outcome.get('description', '')}"
         else:
@@ -10383,6 +10405,7 @@ class Match(CaptaincyMixin, HundredPresentation):
         snap = {
             "v": 1,
             "captaincy": self.captaincy_snapshot(),
+            "bowling_speed_state": copy.deepcopy(self.bowling_speed_state),
             "innings": self.innings,
             "main_match": {
                 # Side batting the (tied) second innings — batting_team identity
@@ -10474,6 +10497,8 @@ class Match(CaptaincyMixin, HundredPresentation):
             raise ValueError("Unsupported super-over snapshot format")
 
         self.restore_captaincy(snap.get("captaincy"))
+        if snap.get("bowling_speed_state"):
+            self.bowling_speed_state = copy.deepcopy(snap["bowling_speed_state"])
         xi = {"home": self.home_xi, "away": self.away_xi}
         other = {"home": "away", "away": "home"}
 
@@ -10605,6 +10630,7 @@ class Match(CaptaincyMixin, HundredPresentation):
         snap = {
             "v": 2,
             "captaincy": self.captaincy_snapshot(),
+            "bowling_speed_state": copy.deepcopy(self.bowling_speed_state),
             "fc_innings": self.fc_innings,
             "batting_side": _side(self.batting_team),
             "bowling_side": _side(self.bowling_team),
@@ -10740,6 +10766,8 @@ class Match(CaptaincyMixin, HundredPresentation):
         self.pending_pre_ball_commentary = list(
             snap.get("pending_pre_ball_commentary") or [])
         self.restore_captaincy(snap.get("captaincy"))
+        if snap.get("bowling_speed_state"):
+            self.bowling_speed_state = copy.deepcopy(snap["bowling_speed_state"])
         self.ball_history = list(snap.get("ball_history") or [])
         self.batter_idx = list(snap.get("batter_idx", [0, 1]))
         self.remaining_batter_indices = set(snap.get("remaining_batter_indices", []))

@@ -980,6 +980,8 @@ def make_ball_event(outcome: dict) -> dict:
     is_dot      = (not is_extra) and (not is_wicket) and (bat_runs == 0)
 
     return {
+        **({key: outcome[key] for key in ('delivery_speed_kph', 'delivery_variation')
+            if key in outcome}),
         "label":       label,
         "runs":        bat_runs,
         "is_wicket":   is_wicket,

@@ -78,6 +78,9 @@ class HundredPresentation:
             partnership_runs=self.current_partnership_runs,
             partnership_balls=self.current_partnership_balls,
         )
+        for key in ('delivery_speed_kph', 'delivery_variation'):
+            if key in outcome:
+                event[key] = outcome[key]
         # Snapshots are deliberately numeric facts, never reconstructed from text.
         event['batter_totals'] = {n: {k: s[k] for k in ('runs', 'balls', 'fours', 'sixes')}
                                   for n, s in self.batsman_stats.items()}

@@ -202,6 +202,20 @@ class CommentaryEngine:
                            if bowling_tags & set(t.get("tags", []))]
                 templates = pool + matched * 2
 
+        # Delivery-specific prose must agree with the generated variation.
+        # Text checks cover older pack entries whose tags are incomplete.
+        if 'delivery_variation' in context:
+            variation = context['delivery_variation']
+            def compatible(template):
+                tags = set(template.get('tags', []))
+                text = template.get('text', '').lower()
+                slower = bool(tags & {'slower_ball', 'slower'}) or 'slower' in text or 'change of pace' in text
+                quicker = bool(tags & {'quicker', 'quicker_ball'}) or 'quicker' in text
+                return (not slower or variation == 'slower') and (not quicker or variation == 'quicker')
+            templates = [t for t in templates if compatible(t)]
+            if not templates:
+                return "Play continues."
+
         template_obj = self._pick_template(key, templates)
         if template_obj is None:
             return context.get("description", "Play continues.")
