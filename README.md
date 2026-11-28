@@ -29,25 +29,31 @@ No downloads. No installs. Just cricket.
 
 ---
 
-## 📸 Screenshots & Demo
+## 📸 Screenshots
 
 <div align="center">
 
-| 🏏 Live Match | 📊 Scorecard |
-|:---:|:---:|
-| ![Live match screen](docs/screenshots/live-match.png) | ![Scorecard](docs/screenshots/scorecard.png) |
-
-| 🏆 Tournament Standings | 🧑‍🤝‍🧑 Team Builder |
-|:---:|:---:|
-| ![Tournament standings](docs/screenshots/tournament.png) | ![Team builder](docs/screenshots/team-builder.png) |
+![SimCricketX Landing](docs/screenshots/landing.jpg)
 
 </div>
 
-> 📁 **To add screenshots:** drop PNG/GIF files into `docs/screenshots/` and commit them.  
-> Suggested filenames: `live-match.png` · `scorecard.png` · `tournament.png` · `team-builder.png`  
-> A short screen recording saved as `demo.gif` works great as a banner too.
+<br/>
 
-**Want to see it live first?** → [simcricketx.app](https://simcricketx.app/)
+<div align="center">
+
+| 🏠 Dashboard | 🏆 Tours & Tournaments |
+|:---:|:---:|
+| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Tournaments](docs/screenshots/tournament.jpg) |
+
+| 💬 Community Board | 🏏 Live match *(add your own!)* |
+|:---:|:---:|
+| ![Community](docs/screenshots/community.jpg) | ![Live match — coming soon](docs/screenshots/live-match.png) |
+
+</div>
+
+> Drop a `live-match.png` or `demo.gif` into `docs/screenshots/` to fill the last slot.
+
+**→ [Try it live at simcricketx.app](https://simcricketx.app/)**
 
 <br/>
 
