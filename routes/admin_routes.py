@@ -171,6 +171,17 @@ def register_admin_routes(
             "users": rows,
         }
 
+    @app.route('/admin/match-activity')
+    @login_required
+    @admin_required
+    def admin_match_activity():
+        from services.admin_match_activity import match_activity
+        data = match_activity()
+        response = (jsonify(data) if request.args.get('format') == 'json'
+                    else app.make_response(render_template('admin/match_activity.html', data=data)))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
     @app.route('/admin/dashboard')
     @login_required
     @admin_required

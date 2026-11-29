@@ -29,7 +29,7 @@ const IS_FC_MATCH = (typeof matchData !== 'undefined')
     && String(matchData.match_format || '').trim().toUpperCase() === 'FC';
 const FASTER_BALL_PACING = (typeof matchData !== 'undefined')
     && ['T20', 'LISTA', 'HUNDRED'].includes(String(matchData.match_format || '').trim().toUpperCase());
-const MIN_BALL_DELAY_MS = IS_FC_MATCH ? 0 : (FASTER_BALL_PACING ? 400 : 500);
+const MIN_BALL_DELAY_MS = IS_FC_MATCH ? 0 : 100;
 let delay = MIN_BALL_DELAY_MS; // gap between each ball
 let logLineCount = 1; // Track line numbers for commentary display
 let isFinalScoreboard = false;

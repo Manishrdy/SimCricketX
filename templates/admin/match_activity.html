@@ -1,0 +1,83 @@
+{% extends "admin/layout.html" %}
+{% block extra_css %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_match_activity.css', v='1') }}">
+{% endblock %}
+{% block admin_content %}
+<div class="ma-page">
+    <header class="ma-hero">
+        <div>
+            <div class="ma-eyebrow">SIMCRICKETX / MATCH INTELLIGENCE</div>
+            <h1>Match Activity</h1>
+            <p>A closer look at the accounts keeping the game moving.</p>
+            <div class="ma-date"><i class="far fa-calendar" aria-hidden="true"></i> {{ data.date_utc }} <span>UTC reporting day</span></div>
+        </div>
+        <a class="ma-refresh" href="{{ url_for('admin_match_activity') }}"><i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh activity</a>
+    </header>
+
+    <div class="ma-stats" aria-label="Match activity summary">
+        {% for key, label, note, icon in [
+            ('matches_today', 'Matches today', 'Since 00:00 UTC', 'bolt'),
+            ('matches_7d', 'Last 7 days', 'Today + previous 6 days', 'chart-line'),
+            ('matches_overall', 'Matches overall', 'All saved archives', 'layer-group'),
+            ('accounts_today', 'Accounts today', 'With saved matches today', 'user-clock'),
+            ('accounts_overall', 'Accounts overall', 'With saved matches', 'users')] %}
+        <div class="ma-stat {% if loop.first %}ma-stat-featured{% endif %}">
+            <div class="ma-stat-top"><span>{{ label }}</span><i class="fas fa-{{ icon }}" aria-hidden="true"></i></div>
+            <strong>{{ '{:,}'.format(data.summary[key]) }}</strong>
+            <span class="ma-stat-note">{{ note }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="ma-content">
+        <div class="ma-leaderboards">
+            {% for key, title, subtitle in [('today', 'Most played today', 'The pace setters for this UTC reporting day.'), ('overall', 'Most played overall', 'The most active accounts across saved match history.')] %}
+            <section class="ma-panel" aria-labelledby="heading-{{ key }}">
+                <div class="ma-panel-heading">
+                    <div><span class="ma-eyebrow">{{ '01 / DAILY LEADERBOARD' if key == 'today' else '02 / ALL-TIME LEADERBOARD' }}</span><h2 id="heading-{{ key }}">{{ title }}</h2><p>{{ subtitle }}</p></div>
+                    <span class="ma-badge">Top 50</span>
+                </div>
+                <div class="ma-table-scroll" role="region" aria-label="{{ title }}" tabindex="0">
+                    <table class="ma-table">
+                        <thead><tr><th scope="col">Rank</th><th scope="col">Account</th><th scope="col" class="ma-number">Today</th><th scope="col" class="ma-number">7 days</th><th scope="col" class="ma-number">Overall</th><th scope="col">Last played <span>UTC</span></th></tr></thead>
+                        <tbody>
+                        {% for row in data[key] %}
+                        <tr>
+                            <td><span class="ma-rank {% if row.rank <= 3 %}ma-rank-top{% endif %}">{{ '%02d'|format(row.rank) }}</span></td>
+                            <td><a class="ma-account" href="{{ url_for('admin_user_detail', user_email=row.email) }}"><span class="ma-avatar" aria-hidden="true">{{ (row.display_name or row.email)[:1]|upper }}</span><span class="ma-account-name">{{ row.display_name or row.email }}{% if row.display_name %}<small>{{ row.email }}</small>{% endif %}</span></a></td>
+                            <td class="ma-number {% if key == 'today' %}ma-selected{% endif %}">{{ '{:,}'.format(row.today) }}</td>
+                            <td class="ma-number">{{ '{:,}'.format(row.week) }}</td>
+                            <td class="ma-number {% if key == 'overall' %}ma-selected{% endif %}">{{ '{:,}'.format(row.overall) }}</td>
+                            <td><time class="ma-time" datetime="{{ row.last_played }}">{{ row.last_played[:10] }}<small>{{ row.last_played[11:19] }}</small></time></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6"><div class="ma-empty"><i class="fas fa-trophy" aria-hidden="true"></i><strong>No saved matches {{ 'today' if key == 'today' else 'yet' }}.</strong><span>{{ 'Today’s leaderboard will appear as match archives are saved.' if key == 'today' else 'Account rankings will appear here once matches are saved.' }}</span></div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ma-panel-footer">Equal counts share a rank. Ties are ordered by email.</div>
+            </section>
+            {% endfor %}
+        </div>
+        <aside class="ma-aside">
+            <section class="ma-panel ma-formats" aria-labelledby="format-heading">
+                <div class="ma-panel-heading"><div><span class="ma-eyebrow">FORMAT MIX</span><h2 id="format-heading">Matches by format</h2><p>Share of all saved matches.</p></div></div>
+                <div class="ma-format-list">
+                    {% for row in data.formats %}
+                    {% set share = (row.overall / data.summary.matches_overall * 100) if data.summary.matches_overall else 0 %}
+                    <div class="ma-format">
+                        <div class="ma-format-title"><strong>{{ row.format }}</strong><span>{{ '%.1f'|format(share) }}%</span></div>
+                        <div class="ma-bar" aria-hidden="true"><span style="width: {{ share }}%"></span></div>
+                        <div class="ma-format-meta"><span><b>{{ '{:,}'.format(row.overall) }}</b> overall</span><span><b>{{ '{:,}'.format(row.today) }}</b> today</span></div>
+                    </div>
+                    {% else %}<div class="ma-empty"><i class="fas fa-chart-bar" aria-hidden="true"></i><strong>No saved matches yet.</strong><span>The format breakdown will appear here.</span></div>{% endfor %}
+                </div>
+            </section>
+            <section class="ma-notes" aria-labelledby="scope-heading"><span class="ma-eyebrow">READING THE NUMBERS</span><h2 id="scope-heading">Every archive counts.</h2><p>Counts include saved aborted and no-result matches. Live, deleted and reset matches are excluded.</p><p>Today starts at 00:00 UTC. The seven-day window includes today and the previous six UTC dates.</p><p>Totals include archives without an available account; leaderboards show existing accounts only.</p></section>
+        </aside>
+    </div>
+    <div class="ma-updated"><i class="far fa-clock" aria-hidden="true"></i> Updated <time datetime="{{ data.generated_at }}">{{ data.generated_at[:19]|replace('T', ' ') }} UTC</time><span>Refresh to see the latest saved activity.</span></div>
+</div>
+{% endblock %}

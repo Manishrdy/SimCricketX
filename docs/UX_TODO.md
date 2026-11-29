@@ -161,3 +161,9 @@ Tournament stadium selection refinement: replaced plain checkbox rows and oversi
 Fixed decorative SVG positioning: a more-specific child selector had overridden absolute positioning and inserted large empty blocks into the scorebook and dugout panels. Refined the hero typography, replaced repeated boxed cards with format columns and competition rows, simplified feature surfaces and the closing action, and made mobile navigation wrap with the theme control on the brand row. Changes are scoped to the public homepage; existing shared-page edits are preserved.
 
 Validation: all seven homepage-statistics and changelog regression tests passed using isolated test databases and shared QA identities. Visually inspected desktop dark theme and phone light theme, verified theme switching and the format anchor, and measured no horizontal overflow at 1280px, 390px and 320px after correcting the narrow navigation. Diff whitespace check passed.
+
+## Admin match activity presentation — November 29, 2026
+
+Redesigned `/admin/match-activity` with a forest-green header, refresh action, five summary cards, ranked account tables and format share bars. Added account initials, highlighted ranking metrics, explanatory notes, empty states, responsive stacking and keyboard-accessible scrolling tables. Styles are scoped to this page and use shared light/dark surfaces. Existing data, account links and permissions are preserved.
+
+Validation: both existing match activity tests passed using shared QA accounts and isolated databases. An additional temporary populated-page render check passed, covering account rows, format percentage and stylesheet inclusion. Diff whitespace checks passed. Browser visual verification remains pending.

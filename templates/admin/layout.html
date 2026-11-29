@@ -48,6 +48,10 @@
                             class="admin-nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
                             <i class="fas fa-th-large"></i> <span>Dashboard</span>
                         </a></li>
+                    <li><a href="{{ url_for('admin_match_activity') }}" data-label="Match Activity"
+                            class="admin-nav-link {% if request.endpoint == 'admin_match_activity' %}active{% endif %}">
+                            <i class="fas fa-trophy"></i> <span>Match Activity</span>
+                        </a></li>
                     <li><a href="/admin/activity" data-label="Activity"
                             class="admin-nav-link {% if request.endpoint == 'admin_activity' %}active{% endif %}">
                             <i class="fas fa-chart-bar"></i> <span>Activity</span>
