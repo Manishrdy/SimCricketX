@@ -12,6 +12,7 @@ from utils.turnstile import verify_turnstile
 from utils.identity_devices import collect as collect_device
 from services.identity_campaign import pending as pending_campaign
 from utils.email_service import (
+    _app_url,
     send_verification_email,
     send_password_reset_email,
     send_account_deletion_email,
@@ -782,7 +783,8 @@ def register_auth_routes(
             token = generate_password_reset_token(email)
             if token:
                 user = db.session.get(DBUser, email)
-                reset_link = url_for("reset_password", token=token, _external=True)
+                reset_path = url_for("reset_password", token=token, _external=False)
+                reset_link = _app_url().rstrip("/") + reset_path
                 sent = send_password_reset_email(
                     email,
                     user.display_name or email,

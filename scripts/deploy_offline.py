@@ -140,8 +140,8 @@ def apply(app, target, service, venv, backup_root):
             run("git", "-C", str(app), "reset", "--hard", metadata["target_commit"])
             run(str(venv / "bin/python"), "-m", "pip", "install", "-r", str(app / "requirements.txt"))
             migration_env = dict(os.environ)
-            # Suppress app workers in this one-off process, while keeping
-            # production DB selection and the complete schema precheck enabled.
+            # Suppress app workers while keeping production DB selection.
+            # Older target revisions still run their precheck during app startup.
             # These overrides never enter the systemd service environment.
             migration_env.update(SIMCRICKETX_SKIP_GLOBAL_APP="1", SIMCRICKETX_TEST_MODE="1",
                                  SIMCRICKETX_TEST_DB_URI="", SIMCRICKETX_PRECHECK_RUNNING="0",
@@ -155,10 +155,13 @@ def apply(app, target, service, venv, backup_root):
                     run("systemctl", "is-active", "--quiet", service)
                     # Direct Gunicorn check; avoid mistaking a proxy error page
                     # or redirect for application readiness.
-                    status = run("curl", "--silent", "--show-error", "--max-time", "10",
-                                 "--output", "/dev/null", "--write-out", "%{http_code}",
-                                 "http://127.0.0.1:5000/", capture=True).stdout.strip()
-                    if status == "200":
+                    statuses = [
+                        run("curl", "--silent", "--show-error", "--max-time", "10",
+                            "--output", "/dev/null", "--write-out", "%{http_code}",
+                            "http://127.0.0.1:5000" + path, capture=True).stdout.strip()
+                        for path in ("/", "/login")
+                    ]
+                    if statuses == ["200", "200"]:
                         print("Deployment healthy: " + metadata["target_commit"], flush=True)
                         print("Backup retained at " + str(backup), flush=True)
                         return

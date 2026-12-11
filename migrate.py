@@ -105,16 +105,28 @@ def run_schema_migration(app, db):
         if not new_cols_found:
             print("  [OK] No new columns needed.")
 
-        # Final safety check: warn if any registered model table is still missing
-        all_model_tables = {
-            mapper.persist_selectable.name
-            for mapper in db.Model.registry.mappers
-        }
-        still_missing = sorted(all_model_tables - tables_after)
-        if still_missing:
-            print(f"  [WARN] Tables still missing after migration: {', '.join(still_missing)}")
-        else:
-            print("  [OK] All model tables verified present.")
+
+def verify_schema(app, db):
+    """Reject missing tables or columns even if a migration returned normally."""
+    from sqlalchemy import inspect
+
+    with app.app_context():
+        inspector = inspect(db.engine)
+        tables = set(inspector.get_table_names())
+        missing = []
+        for table in db.metadata.sorted_tables:
+            if table.name not in tables:
+                missing.append(table.name + " (table)")
+                continue
+            existing_columns = {column["name"] for column in inspector.get_columns(table.name)}
+            missing.extend(
+                f"{table.name}.{column.name}"
+                for column in table.columns
+                if column.name not in existing_columns
+            )
+        if missing:
+            raise RuntimeError("Incomplete database schema: " + ", ".join(missing))
+    print("  [OK] All model tables and columns verified present.")
 
 
 def migrate_counters(app, db):
@@ -252,18 +264,22 @@ def main():
 
     # Step 2: Schema migration
     print("\n[2/4] Running schema migration...")
-    # Import app factory here so we don't fail on import errors before backup
+    # Run the precheck explicitly so the startup path cannot swallow failures.
+    os.environ["SIMCRICKETX_SKIP_GLOBAL_APP"] = "1"
+    os.environ["SIMCRICKETX_PRECHECK_RUNNING"] = "1"
     from app import create_app
     from database import db
+    from migrations.precheck import run_all
 
     app = create_app()
-    if had_db:
-        run_schema_migration(app, db)
-    else:
+    if not had_db:
         with app.app_context():
             _import_all_models()
             db.create_all()
         print("  [OK] Fresh database created with all tables.")
+    run_all(db, app, require_success=True)
+    run_schema_migration(app, db)
+    verify_schema(app, db)
 
     # Step 3: Migrate counters from text files to DB
     print("\n[3/4] Migrating counters to database...")

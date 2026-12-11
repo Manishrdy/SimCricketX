@@ -144,12 +144,23 @@ def test_success_stops_before_backup_and_update(checkout, system, tmp_path, monk
     assert env["SIMCRICKETX_TEST_MODE"] == "1"
 
 
-@pytest.mark.parametrize("fail", ["install", "migrate.py", "start", "health"])
-def test_failure_stops_service_retains_backup_and_never_restores_data(checkout, system, tmp_path, fail):
+@pytest.mark.parametrize("fail", ["install", "migrate.py", "start", "health", "login"])
+def test_failure_stops_service_retains_backup_and_never_restores_data(
+    checkout, system, tmp_path, fail, monkeypatch
+):
     app, venv, _, target = checkout
     calls, options = system
     if fail == "health":
         options["health"] = "503"
+    elif fail == "login":
+        original = deploy.run
+
+        def redirect_login(*args, **kwargs):
+            if args[0] == "curl" and args[-1].endswith("/login"):
+                return subprocess.CompletedProcess(args, 0, "302")
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(deploy, "run", redirect_login)
     else:
         options["fail"] = fail
     with pytest.raises((RuntimeError, subprocess.CalledProcessError)):

@@ -69,3 +69,48 @@ def test_pytest_runtime_is_detected_and_skips():
     """
     assert _is_pytest_runtime() is True
     assert _should_run_precheck("") is False
+
+
+def test_deployment_rejects_registered_migration_failure(monkeypatch):
+    from migrations import precheck
+
+    def fail(db, app):
+        raise ValueError("migration failed")
+
+    monkeypatch.setattr(precheck, "MIGRATIONS", [("broken_migration", lambda: fail)])
+    monkeypatch.setattr(precheck, "log_exception", lambda *args, **kwargs: None)
+
+    assert precheck.run_all(None, None)[0][1] == "failed"
+    with pytest.raises(RuntimeError, match="broken_migration"):
+        precheck.run_all(None, None, require_success=True)
+
+
+def test_deployment_rejects_missing_columns(app):
+    from database import db
+    from migrate import verify_schema
+
+    verify_schema(app, db)
+    with db.engine.begin() as connection:
+        connection.exec_driver_sql("ALTER TABLE users RENAME COLUMN reset_token TO old_reset_token")
+    with pytest.raises(RuntimeError, match=r"users\.reset_token"):
+        verify_schema(app, db)
+
+
+def test_migrate_command_propagates_precheck_failure(app, monkeypatch, capsys):
+    import sys
+    import migrate
+    from migrations import precheck
+
+    def fail(db, flask_app):
+        raise ValueError("migration failed")
+
+    monkeypatch.setattr(sys, "argv", ["migrate.py", "--non-interactive"])
+    monkeypatch.setenv("SIMCRICKETX_PRECHECK_RUNNING", "0")
+    monkeypatch.setattr(app_module, "create_app", lambda: app)
+    monkeypatch.setattr(migrate, "backup_database", lambda: True)
+    monkeypatch.setattr(precheck, "MIGRATIONS", [("broken_migration", lambda: fail)])
+    monkeypatch.setattr(precheck, "log_exception", lambda *args, **kwargs: None)
+
+    with pytest.raises(RuntimeError, match="broken_migration"):
+        migrate.main()
+    assert "Migration complete." not in capsys.readouterr().out

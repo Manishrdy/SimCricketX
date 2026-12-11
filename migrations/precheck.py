@@ -220,13 +220,14 @@ MIGRATIONS: List[Tuple[str, Callable]] = [
 ]
 
 
-def run_all(db, app):
+def run_all(db, app, *, require_success=False):
     """Run every registered migration in order.
 
     Returns a list of (name, "ok" | "failed", error_or_None) triples so the
     caller can log a structured summary if desired. Individual failures are
     swallowed here (logged via log_exception) so the app can still boot with
-    partially-migrated state, matching the pre-refactor behaviour.
+    partially-migrated state. Deployment passes require_success to reject any
+    recorded failures before the service is restarted.
     """
     results = []
     for name, loader in MIGRATIONS:
@@ -244,6 +245,9 @@ def run_all(db, app):
 
     ok = sum(1 for _, s, _ in results if s == "ok")
     print(f"[Precheck] {ok}/{len(results)} migrations completed.")
+    failures = [name for name, status, _ in results if status == "failed"]
+    if require_success and failures:
+        raise RuntimeError("Migration precheck failed: " + ", ".join(failures))
     return results
 
 

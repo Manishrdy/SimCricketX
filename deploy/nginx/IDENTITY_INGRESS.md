@@ -53,6 +53,8 @@ included. Keep workers=1, GeventWebSocketWorker and timeout=600 unchanged.
    Keep the existing $connection_upgrade map, Certbot TLS directives, HTTP
    redirects and server names. Apply the same header contract to any additional
    proxy locations. Preserve additional timing headers if configured there.
+   Keep the hostname allowlist in app-proxy.conf aligned with the public server
+   names. Requests for other hostnames receive HTTP 421 before proxying.
 5. Run `sudo nginx -t`; only on success, reload nginx. Deploy nginx normalization
    BEFORE the new application resolver: the old app also benefits from the
    overwritten XFF. Check HTTPS and Socket.IO after reload.

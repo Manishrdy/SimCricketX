@@ -211,6 +211,28 @@ class TestAdminUnlockUser:
 class TestPasswordResetTTL:
     """Password reset tokens must expire after 6 hours."""
 
+    def test_reset_email_uses_public_url(self, client, regular_user, app, monkeypatch):
+        from urllib.parse import parse_qs, urlsplit
+        from routes import auth_routes
+
+        sent = []
+        monkeypatch.setattr(auth_routes, "_app_url", lambda: "https://public.example/")
+        monkeypatch.setattr(auth_routes, "send_password_reset_email",
+                            lambda email, name, link: sent.append(link) or True)
+
+        response = client.post("/forgot-password", base_url="https://alternate.example",
+                               data={"email": regular_user.email})
+        assert response.status_code == 302
+        link, = sent
+        parsed = urlsplit(link)
+        assert (parsed.scheme, parsed.netloc, parsed.path) == (
+            "https", "public.example", "/reset-password",
+        )
+        token = parse_qs(parsed.query)["token"][0]
+        with app.app_context():
+            user = db.session.get(User, regular_user.id)
+            assert user.reset_token == hashlib.sha256(token.encode()).hexdigest()
+
     def test_reset_token_expires_in_6_hours(self, client, regular_user, app):
         """Submitting /forgot-password sets reset_token_expires ~6 hours in future."""
         client.post("/forgot-password", data={"email": regular_user.email})

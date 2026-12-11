@@ -31,6 +31,14 @@ DB_SNAPSHOT="$APP_DIR/cricket_sim.db.deploy_snapshot"
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG_FILE"; }
 
+app_ready() {
+    local path status
+    for path in / /login; do
+        status=$(curl -fsS --max-time 10 -o /dev/null -w '%{http_code}' "$HEALTH_URL$path") || return 1
+        [ "$status" = "200" ] || return 1
+    done
+}
+
 rollback() {
     local prev_commit="$1"
     log "ROLLBACK: reverting code to $prev_commit"
@@ -54,7 +62,7 @@ rollback() {
     sudo systemctl restart "$SERVICE_NAME" || log "ROLLBACK: WARNING — systemctl restart failed."
     sleep 3
 
-    if curl -sf --max-time 10 "$HEALTH_URL" > /dev/null; then
+    if app_ready; then
         log "ROLLBACK: SUCCESS — app is running on $prev_commit"
     else
         log "ROLLBACK: FAILED — app is down after rollback! Manual action required."
@@ -114,7 +122,7 @@ log "Waiting for app to come up..."
 sleep 3
 
 for i in $(seq 1 $HEALTH_RETRIES); do
-    if curl -sf --max-time 10 "$HEALTH_URL" > /dev/null; then
+    if app_ready; then
         log "Health check passed (attempt $i/$HEALTH_RETRIES)"
         rm -f "$DB_SNAPSHOT"   # clean up snapshot on success
         log "================================================================"
