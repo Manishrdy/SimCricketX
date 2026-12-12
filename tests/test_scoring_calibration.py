@@ -210,23 +210,21 @@ SQUAD = [
 # 2026-10-17: re-pin Green/Dry after recoverable collapse pressure. These
 # snapshots intentionally move; the independent pitch TARGET_BANDS below do
 # not. Forty additional seeds per pitch are reported in docs/psychological_risk.md.
+# Re-sampled after the 5% increase in expected runs off the bat.
 T20_BASELINE = {
-    "Green": (143.6, 7.2, 40.2, 13.4),
-    "Dry":   (139.4, 7.4, 43.3, 12.8),
-    "Hard":  (192.9, 5.1, 33.4, 20.9),
-    "Flat":  (219.8, 4.5, 29.6, 24.4),
-    "Dead":  (267.8, 1.5, 21.8, 33.2),
+    "Green": (147.8, 8.1, 38.5, 13.5),
+    "Dry": (148.7, 7.4, 40.4, 13.7),
+    "Hard": (194.7, 5.4, 31.2, 21.4),
+    "Flat": (231.9, 4, 24.8, 25.7),
+    "Dead": (275.7, 1.7, 18.3, 33.9),
 }
 
-# Re-pinned after the 2026-08-16 ListA recalibration (see LISTA PITCH
-# RECALIBRATION below), again on 2026-08-30 for the commentary-RNG split, and
-# again on 2026-09-21 for the collapse fix, and 2026-10-03 for rating shape.
 LISTA_BASELINE = {
-    "Green": (225.2, 8.8, 45.6, 3.7),
-    "Dry":   (225.5, 9.9, 44.9, 4.2),
-    "Hard":  (313.4, 7.1, 38.1, 7.6),
-    "Flat":  (352.5, 4.7, 34.9, 9.7),
-    "Dead":  (376.9, 2.7, 32.7, 11.5),
+    "Green": (244.4, 8.4, 42.3, 4.2),
+    "Dry": (245.1, 9.4, 41.6, 4.6),
+    "Hard": (332.9, 7.4, 34.4, 7.8),
+    "Flat": (376.9, 4.1, 30.7, 10.6),
+    "Dead": (397, 2.8, 29.8, 12.3),
 }
 
 RUN_TOLERANCE = 0.05      # +/-5% on mean runs
@@ -379,22 +377,23 @@ def test_lista_par_regression_band(pitch):
 # outside these bands means the pitch no longer means what it says it means.
 #
 # (runs_lo, runs_hi, wkts_lo, wkts_hi). runs_hi is None for an open-ended band.
+# Shift both run limits by 5%, retaining the original wicket targets.
 T20_TARGET_BANDS = {
-    "Green": (110, 150, 7.0, 10.0),
-    "Dry":   (110, 150, 7.0, 10.0),
-    "Hard":  (180, 220, 5.0, 7.0),
-    "Flat":  (200, 230, 3.0, 5.0),
-    "Dead":  (230, None, 1.0, 2.5),
+    "Green": (116, 158, 7.0, 10.0),
+    "Dry":   (116, 158, 7.0, 10.0),
+    "Hard":  (189, 231, 5.0, 7.0),
+    "Flat":  (210, 242, 3.0, 5.0),
+    "Dead":  (242, None, 1.0, 2.5),
 }
 
 # ListA bands are ODI-scale: the same pitch character over 300 balls, not a
 # scaled copy of the T20 numbers.
 LISTA_TARGET_BANDS = {
-    "Green": (200, 240, 7.0, 10.0),
-    "Dry":   (200, 240, 7.0, 10.0),
-    "Hard":  (280, 320, 6.0, 8.0),
-    "Flat":  (320, 360, 4.0, 6.0),
-    "Dead":  (360, None, 2.0, 4.0),
+    "Green": (210, 252, 7.0, 10.0),
+    "Dry":   (210, 252, 7.0, 10.0),
+    "Hard":  (294, 336, 6.0, 8.0),
+    "Flat":  (336, 378, 4.0, 6.0),
+    "Dead":  (378, None, 2.0, 4.0),
 }
 
 TARGET_BANDS = {"T20": T20_TARGET_BANDS, "ListA": LISTA_TARGET_BANDS}

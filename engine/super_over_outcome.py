@@ -26,6 +26,7 @@ game_state_engine.apply_super_over_momentum() for the full rationale):
 
 from engine import random_source as random
 from engine.ball_outcome import (
+    _boost_batting,
     compute_weighted_prob,
     compute_matchup_boost,
     resolve_fielding_chance,
@@ -197,6 +198,7 @@ def calculate_super_over_outcome(
     if total_weight <= 0:
         chosen = "Dot"
     else:
+        _boost_batting(raw_weights)
         normalized = [raw_weights[o] / total_weight for o in outcomes]
         chosen = random.choices(outcomes, weights=normalized, k=1)[0]
 

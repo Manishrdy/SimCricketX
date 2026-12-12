@@ -99,3 +99,24 @@ def test_rating_shape_preserves_disabled_outcomes():
             assert outcomes.compute_weighted_prob(
                 outcome, 0, rating, 70, 70, "Hard", "Medium", {}
             ) == 0
+
+
+@pytest.mark.parametrize("fmt", ["T20", "ListA", "FC", "T10", "Hundred", "SuperOver"])
+def test_batting_lift_preserves_wickets_and_extras(monkeypatch, fmt):
+    boosted = _profile(monkeypatch, fmt, 75, 70)
+    monkeypatch.setattr(outcomes, "BATTING_UPLIFT", 0.0)
+    baseline = _profile(monkeypatch, fmt, 75, 70)
+    runs = {"Single": 1, "Double": 2, "Three": 3, "Four": 4, "Six": 6}
+    assert sum(boosted[k] * v for k, v in runs.items()) == pytest.approx(
+        1.05 * sum(baseline[k] * v for k, v in runs.items()))
+    if fmt == "FC":
+        for shot in ("Single", "Three"):
+            assert boosted[shot] == pytest.approx(baseline[shot])
+    for event in ("Wicket", "Extras"):
+        assert boosted[event] == pytest.approx(baseline[event])
+
+
+def test_batting_lift_is_limited_by_available_dots():
+    weights = {"Dot": 0.01, "Four": 0.9, "Wicket": 0.09}
+    outcomes._boost_batting(weights)
+    assert weights == pytest.approx({"Dot": 0, "Four": 0.91, "Wicket": 0.09})

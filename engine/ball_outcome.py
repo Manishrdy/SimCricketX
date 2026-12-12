@@ -321,6 +321,32 @@ def _apply_lista_pitch_wear(weights: dict, pitch: str,
 
 
 FC_SCORING_RATE_FACTOR = 0.95
+BATTING_UPLIFT = 0.05
+_SCORING_SHOTS = ("Single", "Double", "Three", "Four", "Six")
+
+
+def _boost_batting(weights, *, preserve_rotation=False):
+    """Move dot probability to scoring shots in their existing proportions."""
+    shots = _SCORING_SHOTS
+    lift = BATTING_UPLIFT
+    if preserve_rotation:
+        # Keep FC singles and threes unchanged so the extra scoring does
+        # not expose the tail more often. Scale even shots by run value.
+        even = 2 * weights["Double"] + 4 * weights["Four"] + 6 * weights["Six"]
+        if even > 0:
+            shots = ("Double", "Four", "Six")
+            lift *= (even + weights["Single"] + 3 * weights["Three"]) / even
+    scoring = sum(weights.get(shot, 0.0) for shot in shots)
+    dots = weights.get("Dot", 0.0)
+    if scoring <= 0 or dots <= 0:
+        return
+    # Extreme attacking profiles can have too few dots for the full lift.
+    transfer = min(dots, scoring * lift)
+    factor = 1.0 + transfer / scoring
+    weights["Dot"] = dots - transfer
+    for shot in shots:
+        if shot in weights:
+            weights[shot] *= factor
 
 
 def _apply_fc_pitch_wear(weights: dict, pitch: str,
@@ -1472,6 +1498,8 @@ def calculate_outcome(
                          _wicket_cap)
             raw_weights["Wicket"] = _ceiling
             total_weight = _others + _ceiling
+
+    _boost_batting(raw_weights, preserve_rotation=_is_fc)
 
     # 5) Normalize weights into probabilities
     # print(f"\n[calculate_outcome] Total raw weight sum: {total_weight:.6f}")
