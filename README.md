@@ -1,6 +1,12 @@
 <div align="center">
 
-# 🏏 SimCricketX
+<a href="https://simcricketx.app/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-lockup-light.svg">
+    <img alt="SimCricketX" src="docs/assets/logo-lockup-light.svg" width="560">
+  </picture>
+</a>
 
 ### **Build a squad. Read the pitch. Play every ball.**
 
