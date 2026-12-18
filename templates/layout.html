@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}SimCricketX{% endblock %}</title>
+    {% include "partials/brand_head.html" %}
     <link rel="canonical" href="{{ request.base_url }}">
 
     <!-- Fonts & Icons -->
@@ -897,7 +898,7 @@
     {% block site_navigation %}
     <nav class="navbar scx-nav{% if network_restricted %} network-restricted-nav{% endif %}" aria-label="Main navigation">
         <a href="{{ url_for('community_index' if network_restricted else 'home') }}" class="nav-brand">
-            <span class="nav-brand-mark" aria-hidden="true"><i class="fas fa-baseball-ball"></i></span>
+            <span class="nav-brand-mark brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
             <span class="nav-logo-text">SimCricketX</span>
         </a>
 

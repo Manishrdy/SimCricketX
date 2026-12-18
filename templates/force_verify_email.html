@@ -13,6 +13,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify your email — SimCricketX</title>
+    {% include "partials/brand_head.html" %}
     <meta name="robots" content="noindex">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +215,7 @@
         <div class="auth-left-glow2"></div>
 
         <a href="/" class="auth-left-logo">
-            <span class="auth-left-logo-icon">🏏</span>
+            <span class="auth-brand-mark brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
             SimCricketX
         </a>
 

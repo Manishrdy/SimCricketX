@@ -260,6 +260,15 @@ def register_core_routes(
     def llm_guide():
         return send_from_directory(basedir, "llm.txt", mimetype="text/plain")
 
+    @app.route("/favicon.ico")
+    def favicon_ico():
+        # Browsers and crawlers ask for /favicon.ico at the root even when a
+        # page declares its icons; serve the brand icon instead of a 404.
+        return send_from_directory(
+            app.static_folder + "/assets", "favicon.ico",
+            mimetype="image/vnd.microsoft.icon", max_age=604800,
+        )
+
     @app.route("/robots.txt")
     def robots_txt():
         return send_from_directory(basedir, "robots.txt", mimetype="text/plain")

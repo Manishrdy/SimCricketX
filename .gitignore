@@ -72,3 +72,6 @@ todo/
 instance/identity-*.lock
 instance/identity-email-backups/
 config/config.yaml
+
+# Brand/logo working files (local only); the web-served copies live in static/assets/
+/logo/

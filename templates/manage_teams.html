@@ -14,6 +14,7 @@
 
     <meta charset="UTF-8">
     <title>Manage Teams &ndash; SimCricketX</title>
+    {% include "partials/brand_head.html" %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Modern CSS Reset -->
@@ -805,6 +806,7 @@
             <a href="{{ url_for('home') }}" class="home-btn" title="Home">
                 <i class="fa-solid fa-house"></i>
             </a>
+            <span class="brand-logo" aria-hidden="true" style="display:inline-block;width:30px;height:30px;border-radius:8px;flex-shrink:0"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
             <span class="brand-mark">SimCricket<span>X</span></span>
         </div>
 

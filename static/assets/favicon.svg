@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b2c49"/>
+      <stop offset="0.6" stop-color="#0c1527"/>
+      <stop offset="1" stop-color="#060b15"/>
+    </linearGradient>
+    <filter id="filter-1" filterUnits="userSpaceOnUse" x="24" y="24" width="464" height="464" data-vc-blend="multiply" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dx="0" dy="10" result="shadow"/><feFlood flood-color="#000000" flood-opacity="0.55"/><feComposite in2="shadow" operator="in" result="paint"/><feMerge><feMergeNode in="paint"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="radial-gradient-1" cx="193.28" cy="181.52" r="284.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9af0e2"/>
+      <stop offset="0.22" stop-color="#3fb6a8"/>
+      <stop offset="0.62" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#053632"/>
+    </radialGradient>
+    <clipPath id="clip-path-1">
+      <path d="M60 256 C60 147.752 147.752 60 256 60 C364.248 60 452 147.752 452 256 C452 364.248 364.248 452 256 452 C147.752 452 60 364.248 60 256 Z"/>
+    </clipPath>
+    <linearGradient id="linear-gradient-2" x1="60" y1="60" x2="452" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe3a3"/>
+      <stop offset="0.5" stop-color="#f1b84b"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-2" cx="228.56" cy="216.8" r="227.36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#021414" stop-opacity="0"/>
+      <stop offset="0.58" stop-color="#021414" stop-opacity="0"/>
+      <stop offset="1" stop-color="#021414" stop-opacity="0.62"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-3" cx="185.44" cy="173.68" r="59.053" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <title>favicon</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="Tile__favicon_" data-name="Tile (favicon)" d="M112 0 L400 0 C461.856 0 512 50.144 512 112 L512 400 C512 461.856 461.856 512 400 512 L112 512 C50.144 512 0 461.856 0 400 L0 112 C0 50.144 50.144 0 112 0 Z" fill="url(#linear-gradient-1)"/>
+    <g filter="url(#filter-1)">
+      <g>
+        <circle id="Ball__favicon_" data-name="Ball (favicon)" cx="256" cy="256" r="196" fill="url(#radial-gradient-1)"/>
+        <g clip-path="url(#clip-path-1)">
+          <path id="Seam_1_groove__favicon_" data-name="Seam 1 groove (favicon)" d="M109.64 127.12 C176.08 244.173 267.827 335.92 384.88 402.36" fill="none" stroke="#05403b" stroke-width="50.96" stroke-miterlimit="10"/>
+          <path id="Seam_1_gold__favicon_" data-name="Seam 1 gold (favicon)" d="M109.64 127.12 C176.08 244.173 267.827 335.92 384.88 402.36" fill="none" stroke="url(#linear-gradient-2)" stroke-width="25.48" stroke-miterlimit="10"/>
+          <path id="Seam_2_groove__favicon_" data-name="Seam 2 groove (favicon)" d="M402.36 127.12 C335.92 244.173 244.173 335.92 127.12 402.36" fill="none" stroke="#05403b" stroke-width="50.96" stroke-miterlimit="10"/>
+          <path id="Seam_2_gold__favicon_" data-name="Seam 2 gold (favicon)" d="M402.36 127.12 C335.92 244.173 244.173 335.92 127.12 402.36" fill="none" stroke="url(#linear-gradient-2)" stroke-width="25.48" stroke-miterlimit="10"/>
+        </g>
+        <circle id="Ball_shade__favicon_" data-name="Ball shade (favicon)" cx="256" cy="256" r="196" fill="url(#radial-gradient-2)"/>
+        <path id="Specular__favicon_" data-name="Specular (favicon)" d="M130.852 211.903 C118.434 194.169 132.808 162.679 162.956 141.569 C193.104 120.459 227.611 117.723 240.028 135.457 C252.446 153.191 238.072 184.681 207.924 205.791 C177.776 226.901 143.269 229.637 130.852 211.903 Z" fill="url(#radial-gradient-3)"/>
+        <path id="Rim_light__favicon_" data-name="Rim light (favicon)" d="M435.88 197.55 C454.229 254.025 444.991 315.839 410.931 364.481 C376.871 413.124 321.945 442.947 262.6 445.02" fill="none" stroke="#f1b84b" stroke-width="6.27" stroke-linecap="round" stroke-miterlimit="10" opacity="0.8"/>
+      </g>
+    </g>
+  </g>
+</svg>

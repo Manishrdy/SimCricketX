@@ -1,0 +1,9 @@
+{#- Brand icons for every page <head>: browser tab, home-screen and installed-app icons.
+    The files live in static/assets/ (exported from the local logo/ master; see logo/README.md).
+    .brand-logo turns an existing brand-mark box (nav, footer, auth panel) into a frame for the
+    logo image, dropping the gradient tile the old icon font sat on. -#}
+<link rel="icon" href="{{ url_for('static', filename='assets/favicon.ico') }}" sizes="32x32">
+<link rel="icon" href="{{ url_for('static', filename='assets/favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('static', filename='assets/site.webmanifest') }}">
+<style>.brand-logo{background:none!important;box-shadow:none!important;padding:0!important;overflow:hidden}.brand-logo img{display:block;width:100%;height:100%;border-radius:inherit}</style>

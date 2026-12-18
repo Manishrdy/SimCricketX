@@ -14,6 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — SimCricketX</title>
+    {% include "partials/brand_head.html" %}
     <meta name="robots" content="noindex">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +39,7 @@
 
         <div class="auth-topbar">
             <a class="auth-mobile-brand" href="/">
-                <span class="auth-brand-mark" aria-hidden="true"><i class="fas fa-baseball-ball"></i></span>
+                <span class="auth-brand-mark brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
                 <span>SimCricketX</span>
             </a>
             <a class="auth-back auth-back-desktop" href="/">← Back to SimCricketX</a>

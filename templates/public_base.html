@@ -4,12 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}SimCricketX — Text-based cricket simulators{% endblock %}</title>
+{% include "partials/brand_head.html" %}
 <meta name="description" content="{% block description %}Text-based cricket simulators for T10, T20, List A, The Hundred and First-Class. Build squads, play tournaments, create tours and explore ball-by-ball statistics.{% endblock %}">
 <link rel="canonical" href="https://simcricketx.app{{ request.path }}">
 <meta property="og:title" content="{% block social_title %}SimCricketX — Text-based cricket simulators{% endblock %}">
 <meta property="og:description" content="{% block social_description %}Five formats. Seven competition structures. Your cricket world, one ball at a time.{% endblock %}">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="SimCricketX">
+<meta property="og:url" content="https://simcricketx.app{{ request.path }}">
+<meta property="og:image" content="https://simcricketx.app{{ url_for('static', filename='assets/og-image.png') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SimCricketX: a teal cricket ball with crossed seams on a gold-rimmed shield, beside the wordmark and the line Ball-by-ball cricket simulation">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://simcricketx.app{{ url_for('static', filename='assets/og-image.png') }}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://simcricketx.app/#app","name":"SimCricketX","url":"https://simcricketx.app/","applicationCategory":"GameApplication","operatingSystem":"Web browser","description":"Text-based cricket simulators for T10, T20, List A (40 or 50 overs), The Hundred and First-Class, with custom squads, seven competition structures, tours and statistics.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="SimCricketX capability guide for language models">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +34,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="public-nav navbar scx-nav">
     <a class="nav-brand" href="/">
-        <span class="nav-brand-mark" aria-hidden="true"><i class="fas fa-baseball-ball"></i></span>
+        <span class="nav-brand-mark brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
         <span class="nav-logo-text">SimCricketX</span>
     </a>
     <nav class="nav-items" aria-label="Main navigation">
@@ -48,7 +56,7 @@
 <footer class="public-footer">
     <div class="public-footer-brand">
         <a class="wordmark" href="/">
-            <span class="nav-brand-mark" aria-hidden="true"><i class="fas fa-baseball-ball"></i></span>
+            <span class="nav-brand-mark brand-logo" aria-hidden="true"><img src="{{ url_for('static', filename='assets/favicon.svg') }}" alt="" width="36" height="36"></span>
             <span>SimCricketX</span>
         </a>
         <p>Text-based cricket. A world of possibilities.</p>
