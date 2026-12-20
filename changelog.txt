@@ -1,3 +1,14 @@
+[3.0.7] 2026-12-20
+- Removed the 100 ms pause between deliveries in T10, T20, List A and The Hundred. All five formats now advance as soon as the next ball is ready.
+- Added delivery speeds and bowling variations to ball-by-ball commentary. Fixed a duplicate innings heading on free hits after no-balls.
+- Increased expected batting runs by 5% across all formats and Super Overs.
+- Tournament organizers can now select 1–15 stadiums when creating a competition.
+- Expanded the Official catalogue from 16 to 130 stadiums with estimated playing conditions across all five formats. Custom stadiums remain available even when they share an official ground's name.
+- Added a one-time stadium import script with a read-only preview, automatic backup and rollback on failure.
+- Updated the landing pages and introduced the X-Seam logo, browser icons and link previews.
+- Added a match activity view for administrators and updated daily data cleanup.
+- Updated crawler rules and the public sitemap, refreshed the llms.txt feature guide and corrected GitHub links.
+
 [3.0.6] 2026-11-25
 - Fixed stadium selection staying locked after abandoning or replaying a tournament fixture, including playoff matches. Fresh setup remembers the previous venue but allows a different ground; resumed matches keep their saved conditions.
 

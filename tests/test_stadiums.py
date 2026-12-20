@@ -95,9 +95,9 @@ def test_profile_validation(mutate):
 
 
 def test_catalogue_seed_idempotent_and_pages(app, qa):
-    assert Stadium.query.filter_by(kind='official').count() == 16
+    assert Stadium.query.filter_by(kind='official').count() == 130
     seed_catalogue()
-    assert Stadium.query.filter_by(kind='official').count() == 16
+    assert Stadium.query.filter_by(kind='official').count() == 130
     assert qa.get('/stadiums').status_code == 200
     assert qa.get('/team/create').status_code == 200
     assert qa.get('/match/setup').status_code == 200

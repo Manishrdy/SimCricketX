@@ -528,3 +528,20 @@ def test_v3_extras_at_innings_limit_use_legal_progress(monkeypatch, fmt):
     assert seen and set(seen) == {total - 1}
     assert match.current_over * match.balls_per_over + match.current_ball == total
     assert match.next_ball().get('innings_end')
+
+
+def test_catalogue_preserves_same_name_personal_ground(app):
+    seed(app)
+    owner = ACCOUNTS['user1']['email']
+    profile = neutral_profile('Narendra Modi Stadium', 'Green')
+    personal = create_personal(owner, profile)
+    db.session.commit()
+    before = current_profile(personal)
+    seed_catalogue()
+    seed_catalogue()
+    official = Stadium.query.filter_by(kind='official', slug='narendra-modi-stadium').one()
+    assert current_profile(official)['name'] == before['name']
+    assert current_profile(personal) == before
+    assert personal.owner_user_id == owner and personal.status == 'active'
+    assert personal.kind == 'custom' and personal.id != official.id
+    assert not StadiumAdoption.query.filter_by(stadium_id=personal.id).first()

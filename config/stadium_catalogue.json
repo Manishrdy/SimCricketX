@@ -334,5 +334,2399 @@
       },
       "average_temperature_c": 27.0
     }
+  },
+  {
+    "slug": "narendra-modi-stadium",
+    "profile": {
+      "name": "Narendra Modi Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 31
+    }
+  },
+  {
+    "slug": "arun-jaitley-stadium",
+    "profile": {
+      "name": "Arun Jaitley Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 66,
+        "straight_b": 66,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "rajiv-gandhi-international-stadium-hyderabad",
+    "profile": {
+      "name": "Rajiv Gandhi International Stadium, Hyderabad",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "sawai-mansingh-stadium",
+    "profile": {
+      "name": "Sawai Mansingh Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 72,
+        "square_b": 72
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "punjab-cricket-association-is-bindra-stadium-mohali",
+    "profile": {
+      "name": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "maharaja-yadavindra-singh-international-cricket-stadium-mullanpur",
+    "profile": {
+      "name": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "hpca-stadium-dharamsala",
+    "profile": {
+      "name": "HPCA Stadium, Dharamsala",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "ekana-cricket-stadium-lucknow",
+    "profile": {
+      "name": "Ekana Cricket Stadium, Lucknow",
+      "pitch_defaults": {
+        "T20": "Dry",
+        "T10": "Dry",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Dry"
+      },
+      "outfield_speed": 0.97,
+      "dimensions_m": {
+        "straight_a": 78,
+        "straight_b": 78,
+        "square_a": 73,
+        "square_b": 73
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "green-park-kanpur",
+    "profile": {
+      "name": "Green Park, Kanpur",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "holkar-cricket-stadium",
+    "profile": {
+      "name": "Holkar Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.07,
+      "dimensions_m": {
+        "straight_a": 65,
+        "straight_b": 65,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "barabati-stadium",
+    "profile": {
+      "name": "Barabati Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "barsapara-cricket-stadium",
+    "profile": {
+      "name": "Barsapara Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "jsca-international-stadium-complex-ranchi",
+    "profile": {
+      "name": "JSCA International Stadium Complex, Ranchi",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "vidarbha-cricket-association-stadium-nagpur",
+    "profile": {
+      "name": "Vidarbha Cricket Association Stadium, Nagpur",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 78,
+        "straight_b": 78,
+        "square_a": 72,
+        "square_b": 72
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "maharashtra-cricket-association-stadium-pune",
+    "profile": {
+      "name": "Maharashtra Cricket Association Stadium, Pune",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "niranjan-shah-stadium-rajkot",
+    "profile": {
+      "name": "Niranjan Shah Stadium, Rajkot",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "dr-y-s-rajasekhara-reddy-cricket-stadium-visakhapatnam",
+    "profile": {
+      "name": "Dr. Y. S. Rajasekhara Reddy Cricket Stadium, Visakhapatnam",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "greenfield-international-stadium-thiruvananthapuram",
+    "profile": {
+      "name": "Greenfield International Stadium, Thiruvananthapuram",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "brabourne-stadium",
+    "profile": {
+      "name": "Brabourne Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 68,
+        "straight_b": 68,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "dy-patil-stadium",
+    "profile": {
+      "name": "DY Patil Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "shaheed-veer-narayan-singh-international-cricket-stadium-raipur",
+    "profile": {
+      "name": "Shaheed Veer Narayan Singh International Cricket Stadium, Raipur",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 79,
+        "straight_b": 79,
+        "square_a": 74,
+        "square_b": 74
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "old-trafford",
+    "profile": {
+      "name": "Old Trafford",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 17
+    }
+  },
+  {
+    "slug": "headingley",
+    "profile": {
+      "name": "Headingley",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 69,
+        "straight_b": 69,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 17
+    }
+  },
+  {
+    "slug": "edgbaston",
+    "profile": {
+      "name": "Edgbaston",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "trent-bridge",
+    "profile": {
+      "name": "Trent Bridge",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.07,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "the-rose-bowl-southampton",
+    "profile": {
+      "name": "The Rose Bowl, Southampton",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 77,
+        "straight_b": 77,
+        "square_a": 71,
+        "square_b": 71
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "sophia-gardens-cardiff",
+    "profile": {
+      "name": "Sophia Gardens, Cardiff",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 65,
+        "straight_b": 65,
+        "square_a": 71,
+        "square_b": 71
+      },
+      "average_temperature_c": 17
+    }
+  },
+  {
+    "slug": "riverside-ground-chester-le-street",
+    "profile": {
+      "name": "Riverside Ground, Chester-le-Street",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Green",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 16
+    }
+  },
+  {
+    "slug": "county-ground-bristol",
+    "profile": {
+      "name": "County Ground, Bristol",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 69,
+        "straight_b": 69,
+        "square_a": 63,
+        "square_b": 63
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "county-ground-taunton",
+    "profile": {
+      "name": "County Ground, Taunton",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 66,
+        "straight_b": 66,
+        "square_a": 59,
+        "square_b": 59
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "county-ground-chelmsford",
+    "profile": {
+      "name": "County Ground, Chelmsford",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 68,
+        "straight_b": 68,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "the-gabba",
+    "profile": {
+      "name": "The Gabba",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 72,
+        "square_b": 72
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "adelaide-oval",
+    "profile": {
+      "name": "Adelaide Oval",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 82,
+        "straight_b": 82,
+        "square_a": 62,
+        "square_b": 62
+      },
+      "average_temperature_c": 25
+    }
+  },
+  {
+    "slug": "perth-stadium",
+    "profile": {
+      "name": "Perth Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 80,
+        "straight_b": 80,
+        "square_a": 72,
+        "square_b": 72
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "waca-ground",
+    "profile": {
+      "name": "WACA Ground",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.07,
+      "dimensions_m": {
+        "straight_a": 78,
+        "straight_b": 78,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "bellerive-oval",
+    "profile": {
+      "name": "Bellerive Oval",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "manuka-oval",
+    "profile": {
+      "name": "Manuka Oval",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 23
+    }
+  },
+  {
+    "slug": "docklands-stadium-melbourne",
+    "profile": {
+      "name": "Docklands Stadium, Melbourne",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 22
+    }
+  },
+  {
+    "slug": "marrara-oval-darwin",
+    "profile": {
+      "name": "Marrara Oval, Darwin",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 71,
+        "square_b": 71
+      },
+      "average_temperature_c": 31
+    }
+  },
+  {
+    "slug": "cazalys-stadium-cairns",
+    "profile": {
+      "name": "Cazalys Stadium, Cairns",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "eden-park-auckland",
+    "profile": {
+      "name": "Eden Park, Auckland",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 56,
+        "straight_b": 56,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 21
+    }
+  },
+  {
+    "slug": "hagley-oval",
+    "profile": {
+      "name": "Hagley Oval",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "seddon-park",
+    "profile": {
+      "name": "Seddon Park",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 69,
+        "straight_b": 69,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 21
+    }
+  },
+  {
+    "slug": "bay-oval",
+    "profile": {
+      "name": "Bay Oval",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 22
+    }
+  },
+  {
+    "slug": "mclean-park",
+    "profile": {
+      "name": "McLean Park",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 22
+    }
+  },
+  {
+    "slug": "university-oval-dunedin",
+    "profile": {
+      "name": "University Oval, Dunedin",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 68,
+        "straight_b": 68,
+        "square_a": 63,
+        "square_b": 63
+      },
+      "average_temperature_c": 16
+    }
+  },
+  {
+    "slug": "sky-stadium-wellington",
+    "profile": {
+      "name": "Sky Stadium, Wellington",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "saxton-oval",
+    "profile": {
+      "name": "Saxton Oval",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 20
+    }
+  },
+  {
+    "slug": "supersport-park-centurion",
+    "profile": {
+      "name": "SuperSport Park, Centurion",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.08,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 25
+    }
+  },
+  {
+    "slug": "kingsmead-durban",
+    "profile": {
+      "name": "Kingsmead, Durban",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "st-george-s-park-gqeberha",
+    "profile": {
+      "name": "St George's Park, Gqeberha",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 22
+    }
+  },
+  {
+    "slug": "boland-park-paarl",
+    "profile": {
+      "name": "Boland Park, Paarl",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "mangaung-oval-bloemfontein",
+    "profile": {
+      "name": "Mangaung Oval, Bloemfontein",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "willowmoore-park-benoni",
+    "profile": {
+      "name": "Willowmoore Park, Benoni",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 24
+    }
+  },
+  {
+    "slug": "buffalo-park-east-london",
+    "profile": {
+      "name": "Buffalo Park, East London",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 23
+    }
+  },
+  {
+    "slug": "senwes-park-potchefstroom",
+    "profile": {
+      "name": "Senwes Park, Potchefstroom",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "diamond-oval-kimberley",
+    "profile": {
+      "name": "Diamond Oval, Kimberley",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.07,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "national-stadium-karachi",
+    "profile": {
+      "name": "National Stadium, Karachi",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "rawalpindi-cricket-stadium",
+    "profile": {
+      "name": "Rawalpindi Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.06,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "multan-cricket-stadium",
+    "profile": {
+      "name": "Multan Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 32
+    }
+  },
+  {
+    "slug": "iqbal-stadium-faisalabad",
+    "profile": {
+      "name": "Iqbal Stadium, Faisalabad",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "arbab-niaz-stadium-peshawar",
+    "profile": {
+      "name": "Arbab Niaz Stadium, Peshawar",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "r-premadasa-stadium",
+    "profile": {
+      "name": "R. Premadasa Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "pallekele-international-cricket-stadium",
+    "profile": {
+      "name": "Pallekele International Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 25
+    }
+  },
+  {
+    "slug": "sinhalese-sports-club-colombo",
+    "profile": {
+      "name": "Sinhalese Sports Club, Colombo",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "rangiri-dambulla-international-stadium",
+    "profile": {
+      "name": "Rangiri Dambulla International Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 77,
+        "straight_b": 77,
+        "square_a": 71,
+        "square_b": 71
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "mahinda-rajapaksa-international-cricket-stadium-hambantota",
+    "profile": {
+      "name": "Mahinda Rajapaksa International Cricket Stadium, Hambantota",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 81,
+        "straight_b": 81,
+        "square_a": 75,
+        "square_b": 75
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "p-sara-oval",
+    "profile": {
+      "name": "P. Sara Oval",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "colombo-cricket-club-ground",
+    "profile": {
+      "name": "Colombo Cricket Club Ground",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 67,
+        "straight_b": 67,
+        "square_a": 62,
+        "square_b": 62
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "zahur-ahmed-chowdhury-stadium-chattogram",
+    "profile": {
+      "name": "Zahur Ahmed Chowdhury Stadium, Chattogram",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "sylhet-international-cricket-stadium",
+    "profile": {
+      "name": "Sylhet International Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "khan-shaheb-osman-ali-stadium-fatullah",
+    "profile": {
+      "name": "Khan Shaheb Osman Ali Stadium, Fatullah",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "sheikh-abu-naser-stadium-khulna",
+    "profile": {
+      "name": "Sheikh Abu Naser Stadium, Khulna",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "sharjah-cricket-stadium",
+    "profile": {
+      "name": "Sharjah Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 65,
+        "straight_b": 65,
+        "square_a": 59,
+        "square_b": 59
+      },
+      "average_temperature_c": 31
+    }
+  },
+  {
+    "slug": "sheikh-zayed-stadium-abu-dhabi",
+    "profile": {
+      "name": "Sheikh Zayed Stadium, Abu Dhabi",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 79,
+        "straight_b": 79,
+        "square_a": 73,
+        "square_b": 73
+      },
+      "average_temperature_c": 31
+    }
+  },
+  {
+    "slug": "icc-academy-ground-dubai",
+    "profile": {
+      "name": "ICC Academy Ground, Dubai",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 30
+    }
+  },
+  {
+    "slug": "sabina-park",
+    "profile": {
+      "name": "Sabina Park",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "queen-s-park-oval",
+    "profile": {
+      "name": "Queen's Park Oval",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "brian-lara-cricket-academy",
+    "profile": {
+      "name": "Brian Lara Cricket Academy",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "providence-stadium-guyana",
+    "profile": {
+      "name": "Providence Stadium, Guyana",
+      "pitch_defaults": {
+        "T20": "Dry",
+        "T10": "Dry",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Dry"
+      },
+      "outfield_speed": 0.96,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "sir-vivian-richards-stadium",
+    "profile": {
+      "name": "Sir Vivian Richards Stadium",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 76,
+        "straight_b": 76,
+        "square_a": 70,
+        "square_b": 70
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "daren-sammy-national-cricket-stadium",
+    "profile": {
+      "name": "Daren Sammy National Cricket Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "warner-park",
+    "profile": {
+      "name": "Warner Park",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 68,
+        "straight_b": 68,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "windsor-park-dominica",
+    "profile": {
+      "name": "Windsor Park, Dominica",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "arnos-vale-ground",
+    "profile": {
+      "name": "Arnos Vale Ground",
+      "pitch_defaults": {
+        "T20": "Dry",
+        "T10": "Dry",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Dry"
+      },
+      "outfield_speed": 0.97,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "antigua-recreation-ground",
+    "profile": {
+      "name": "Antigua Recreation Ground",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Flat",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 69,
+        "straight_b": 69,
+        "square_a": 63,
+        "square_b": 63
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "national-cricket-stadium-grenada",
+    "profile": {
+      "name": "National Cricket Stadium, Grenada",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 28
+    }
+  },
+  {
+    "slug": "harare-sports-club",
+    "profile": {
+      "name": "Harare Sports Club",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 24
+    }
+  },
+  {
+    "slug": "queens-sports-club-bulawayo",
+    "profile": {
+      "name": "Queens Sports Club, Bulawayo",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 75,
+        "straight_b": 75,
+        "square_a": 69,
+        "square_b": 69
+      },
+      "average_temperature_c": 25
+    }
+  },
+  {
+    "slug": "bulawayo-athletic-club",
+    "profile": {
+      "name": "Bulawayo Athletic Club",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 24
+    }
+  },
+  {
+    "slug": "malahide-cricket-club-ground",
+    "profile": {
+      "name": "Malahide Cricket Club Ground",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 17
+    }
+  },
+  {
+    "slug": "civil-service-cricket-club-stormont",
+    "profile": {
+      "name": "Civil Service Cricket Club, Stormont",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 16
+    }
+  },
+  {
+    "slug": "bready-cricket-club-ground",
+    "profile": {
+      "name": "Bready Cricket Club Ground",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 16
+    }
+  },
+  {
+    "slug": "clontarf-cricket-club-ground",
+    "profile": {
+      "name": "Clontarf Cricket Club Ground",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 68,
+        "straight_b": 68,
+        "square_a": 61,
+        "square_b": 61
+      },
+      "average_temperature_c": 17
+    }
+  },
+  {
+    "slug": "the-grange-edinburgh",
+    "profile": {
+      "name": "The Grange, Edinburgh",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 69,
+        "straight_b": 69,
+        "square_a": 62,
+        "square_b": 62
+      },
+      "average_temperature_c": 16
+    }
+  },
+  {
+    "slug": "mannofield-park",
+    "profile": {
+      "name": "Mannofield Park",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 15
+    }
+  },
+  {
+    "slug": "vra-cricket-ground-amstelveen",
+    "profile": {
+      "name": "VRA Cricket Ground, Amstelveen",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "hazelaarweg-rotterdam",
+    "profile": {
+      "name": "Hazelaarweg, Rotterdam",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 18
+    }
+  },
+  {
+    "slug": "sportpark-westvliet-the-hague",
+    "profile": {
+      "name": "Sportpark Westvliet, The Hague",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 19
+    }
+  },
+  {
+    "slug": "tribhuvan-university-international-cricket-ground",
+    "profile": {
+      "name": "Tribhuvan University International Cricket Ground",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 23
+    }
+  },
+  {
+    "slug": "mulpani-cricket-ground",
+    "profile": {
+      "name": "Mulpani Cricket Ground",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 23
+    }
+  },
+  {
+    "slug": "al-amerat-cricket-ground-oman",
+    "profile": {
+      "name": "Al Amerat Cricket Ground, Oman",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 32
+    }
+  },
+  {
+    "slug": "grand-prairie-stadium",
+    "profile": {
+      "name": "Grand Prairie Stadium",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "central-broward-park-lauderhill",
+    "profile": {
+      "name": "Central Broward Park, Lauderhill",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 70,
+        "straight_b": 70,
+        "square_a": 64,
+        "square_b": 64
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "maple-leaf-cricket-club-king-city",
+    "profile": {
+      "name": "Maple Leaf Cricket Club, King City",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.01,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 21
+    }
+  },
+  {
+    "slug": "toronto-cricket-skating-and-curling-club",
+    "profile": {
+      "name": "Toronto Cricket, Skating and Curling Club",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.02,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 22
+    }
+  },
+  {
+    "slug": "nairobi-gymkhana-club-ground",
+    "profile": {
+      "name": "Nairobi Gymkhana Club Ground",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.04,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 65,
+        "square_b": 65
+      },
+      "average_temperature_c": 24
+    }
+  },
+  {
+    "slug": "wanderers-cricket-ground-windhoek",
+    "profile": {
+      "name": "Wanderers Cricket Ground, Windhoek",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.05,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 27
+    }
+  },
+  {
+    "slug": "united-cricket-club-ground-windhoek",
+    "profile": {
+      "name": "United Cricket Club Ground, Windhoek",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Hard",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "amini-park-port-moresby",
+    "profile": {
+      "name": "Amini Park, Port Moresby",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.98,
+      "dimensions_m": {
+        "straight_a": 71,
+        "straight_b": 71,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "mission-road-ground-hong-kong",
+    "profile": {
+      "name": "Mission Road Ground, Hong Kong",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 66,
+        "straight_b": 66,
+        "square_a": 60,
+        "square_b": 60
+      },
+      "average_temperature_c": 26
+    }
+  },
+  {
+    "slug": "kinrara-academy-oval",
+    "profile": {
+      "name": "Kinrara Academy Oval",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Hard",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 1.0,
+      "dimensions_m": {
+        "straight_a": 73,
+        "straight_b": 73,
+        "square_a": 67,
+        "square_b": 67
+      },
+      "average_temperature_c": 29
+    }
+  },
+  {
+    "slug": "rajiv-gandhi-international-cricket-stadium-dehradun",
+    "profile": {
+      "name": "Rajiv Gandhi International Cricket Stadium, Dehradun",
+      "pitch_defaults": {
+        "T20": "Flat",
+        "T10": "Flat",
+        "ListA": "Hard",
+        "FC": "Green",
+        "Hundred": "Flat"
+      },
+      "outfield_speed": 1.03,
+      "dimensions_m": {
+        "straight_a": 72,
+        "straight_b": 72,
+        "square_a": 66,
+        "square_b": 66
+      },
+      "average_temperature_c": 25
+    }
+  },
+  {
+    "slug": "greater-noida-sports-complex-ground",
+    "profile": {
+      "name": "Greater Noida Sports Complex Ground",
+      "pitch_defaults": {
+        "T20": "Hard",
+        "T10": "Hard",
+        "ListA": "Dry",
+        "FC": "Dry",
+        "Hundred": "Hard"
+      },
+      "outfield_speed": 0.99,
+      "dimensions_m": {
+        "straight_a": 74,
+        "straight_b": 74,
+        "square_a": 68,
+        "square_b": 68
+      },
+      "average_temperature_c": 29
+    }
   }
 ]

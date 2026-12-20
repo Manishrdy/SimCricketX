@@ -2,6 +2,14 @@
 
 Current stadium tuning uses official and private v3 revisions. The v2 documentation below describes preserved setups and snapshots.
 
+## Official catalogue
+
+`config/stadium_catalogue.json` contains 130 grounds, including major international hosts, historic venues and selected associate grounds. The [Test](https://en.wikipedia.org/wiki/List_of_Test_cricket_grounds) and [ODI](https://en.wikipedia.org/wiki/List_of_One_Day_International_cricket_grounds) venue lists provide background on international hosts. Coverage is selective.
+
+The 114 additions use a shared short-format pitch for T10, T20 and Hundred, with separate List A and first-class choices. For example, Headingley starts Flat in short formats, Hard in List A and Green in first-class play. Boundary distances approximate a typical central strip with equal opposite sides. Outfield speed is relative to 1.00. Temperature represents playing conditions. All values are gameplay estimates.
+
+Startup inserts missing official IDs derived from permanent slugs. Keep slugs stable when renaming venues. Existing IDs are skipped, so use the admin editor to change a deployed profile. A matching display name never links a personal ground to an official one.
+
 ## Simple profiles
 
 Stadiums have five editable inputs: name, one default pitch per format, outfield speed, four fixed boundary distances, and average temperature. Numerical starter values are **simulation presets**, not measured historical datasets or calibrated statistical fits.
