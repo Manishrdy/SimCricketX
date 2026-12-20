@@ -1,7 +1,57 @@
 User-agent: *
-Allow: /
-Disallow: /admin/
+
+# Public pages and guides
+Allow: /$
+Allow: /about
+Allow: /changelog
+Allow: /privacy/network-checks
+Allow: /stadiums/conditions-guide
+Allow: /ground-conditions/guide
+
+# Public resources and discovery files
+Allow: /static/
+Allow: /favicon.ico
+Allow: /sitemap.xml
+Allow: /llms.txt
+Allow: /llm.txt
+Allow: /.well-known/security.txt
+Allow: /security.txt
+
+# Administration and service endpoints
+Disallow: /admin
 Disallow: /auth/
+Disallow: /api/
+Disallow: /webhooks/
+Disallow: /announcement-banner/
+Disallow: /support-prompt/
+
+# Account actions and review flows
+Disallow: /account
+Disallow: /identity/
+Disallow: /signup-review/
+Disallow: /change-password
+Disallow: /set-display-name
+Disallow: /delete_account
+Disallow: /logout
+Disallow: /verify-email?
+Disallow: /resend-verification
+Disallow: /my-
+Disallow: /export/
+Disallow: /archives/
+Disallow: /fixture/
+
+# Signed-in community, simulation and statistics pages
+Disallow: /community
+Disallow: /ground-conditions
+Disallow: /stadiums
+Disallow: /match
+Disallow: /team
+Disallow: /player
+Disallow: /scenarios
+Disallow: /tournaments
+Disallow: /statistics
+Disallow: /compare-players
+Disallow: /head-to-head
 
 Sitemap: https://simcricketx.app/sitemap.xml
 

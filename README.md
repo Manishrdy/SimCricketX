@@ -15,7 +15,7 @@
 <br/>
 
 [![Live App](https://img.shields.io/badge/▶%20Play%20Now-simcricketx.app-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://simcricketx.app/)
-[![CI](https://img.shields.io/github/actions/workflow/status/ManishYelam/SimCricketX/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ManishYelam/SimCricketX/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/Manishrdy/SimCricketX/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/Manishrdy/SimCricketX/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11-3b82f6?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
@@ -230,7 +230,7 @@ Create a free account and start your first match in under a minute.
 Requires **Python 3.11**.
 
 ```bash
-git clone https://github.com/ManishYelam/SimCricketX.git
+git clone https://github.com/Manishrdy/SimCricketX.git
 cd SimCricketX
 python3.11 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
@@ -298,7 +298,7 @@ node --test tests/*.test.cjs tests/js/*.test.cjs
 - **Persistence changes** — include migration verification
 - **Live interactions** — consider both HTTP and WebSocket paths, retries, and resume behaviour
 
-Open an [issue](https://github.com/ManishYelam/SimCricketX/issues) or pull request describing the behaviour changed and the validation performed. See [AGENTS.md](AGENTS.md) for local dev conventions and test account setup.
+Open an [issue](https://github.com/Manishrdy/SimCricketX/issues) or pull request describing the behaviour changed and the validation performed. See [AGENTS.md](AGENTS.md) for local dev conventions and test account setup.
 
 </details>
 
@@ -308,6 +308,6 @@ Open an [issue](https://github.com/ManishYelam/SimCricketX/issues) or pull reque
 
 <div align="center">
 
-Made with ❤️ for cricket fans · [Apache-2.0 License](LICENSE) · [Report an issue](https://github.com/ManishYelam/SimCricketX/issues)
+Made with ❤️ for cricket fans · [Apache-2.0 License](LICENSE) · [Report an issue](https://github.com/Manishrdy/SimCricketX/issues)
 
 </div>

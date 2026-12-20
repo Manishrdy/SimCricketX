@@ -284,6 +284,8 @@ def register_core_routes(
             ("https://simcricketx.app/",       "weekly",  "1.0"),
             ("https://simcricketx.app/about",   "monthly", "0.7"),
             ("https://simcricketx.app/changelog", "weekly", "0.5"),
+            ("https://simcricketx.app/stadiums/conditions-guide", "monthly", "0.7"),
+            ("https://simcricketx.app/privacy/network-checks", "monthly", "0.5"),
         ]
         lines = ['<?xml version="1.0" encoding="UTF-8"?>',
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

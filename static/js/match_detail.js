@@ -20,17 +20,11 @@ let impactPlayerState = {
 
 let matchOver = false;
 let currentInningsNumber = null;
-// A first-class match is several thousand deliveries. At half a second a
-// ball that is well over an hour of real time per innings, so FC runs the
-// ball loop as fast as the browser will schedule it (setTimeout still yields
-// between balls, so the log keeps painting). T20, List A and Hundred run
-// 25% faster than the original half-second beat: 500 / 1.25 = 400 ms.
 const IS_FC_MATCH = (typeof matchData !== 'undefined')
     && String(matchData.match_format || '').trim().toUpperCase() === 'FC';
-const FASTER_BALL_PACING = (typeof matchData !== 'undefined')
-    && ['T20', 'LISTA', 'HUNDRED'].includes(String(matchData.match_format || '').trim().toUpperCase());
-const MIN_BALL_DELAY_MS = IS_FC_MATCH ? 0 : 100;
-let delay = MIN_BALL_DELAY_MS; // gap between each ball
+// Yield to the browser between deliveries without adding a delay in any format.
+const MIN_BALL_DELAY_MS = 0;
+const delay = MIN_BALL_DELAY_MS;
 let logLineCount = 1; // Track line numbers for commentary display
 let isFinalScoreboard = false;
 let simTimerId = null; // F4: track simulation timer to prevent overlapping loops
@@ -1807,10 +1801,7 @@ async function _processBallResult(data) {
         return;
     }
     if (captainStatus && !data.rate_limited) captainStatus.hidden = true;
-    // Rate limited, not broken. FC drives the loop with no delay between
-    // deliveries, so the HTTP fallback trips the per-user limit routinely;
-    // treating that as a fatal error stopped the match dead. Wait out the
-    // window and carry on.
+    // Zero-delay playback can hit the HTTP rate limit. Honor the retry window.
     if (data.rate_limited) {
         const waitMs = Math.max(250, Math.ceil((data.retry_after || 1) * 1000));
         scheduleNextBall(waitMs);
