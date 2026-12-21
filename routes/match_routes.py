@@ -27,6 +27,7 @@ from utils import support_prompt
 from utils.partnership_format import fall_of_wickets, fow_text, ordinal
 from utils.match_ownership import owns_match_snapshot, owns_archive, owned_archives
 from utils.exception_tracker import log_exception
+from werkzeug.exceptions import ClientDisconnected
 from werkzeug.utils import secure_filename
 
 
@@ -2263,7 +2264,13 @@ def register_match_routes(
     def save_commentary(match_id):
         """Receive and store the complete frontend commentary for archiving"""
         try:
-            data = request.get_json(silent=True) or {}
+            # gevent can surface the socket reset directly during a body read.
+            try:
+                data = request.get_json(silent=True) or {}
+            except (ConnectionResetError, ClientDisconnected):
+                app.logger.info("[Commentary] Upload interrupted for match %s", match_id)
+                return jsonify({"error": "Commentary upload interrupted"}), 400
+
             commentary_html = data.get('commentary_html', '')
 
             if not commentary_html:

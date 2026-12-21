@@ -2476,7 +2476,7 @@ async function saveMatchArchive() {
         const fullCommentary = document.getElementById('commentary-log').innerHTML;
 
         // 1. Save commentary
-        await fetch(`${window.location.pathname}/save-commentary`, {
+        const commentaryRes = await fetch(`${window.location.pathname}/save-commentary`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2484,6 +2484,9 @@ async function saveMatchArchive() {
                 match_id: matchData.match_id
             })
         });
+        if (!commentaryRes.ok) {
+            throw new Error(`Commentary upload failed (${commentaryRes.status})`);
+        }
         console.log("✅ Commentary saved");
 
         // 2. Build the archive and surface a real download link.

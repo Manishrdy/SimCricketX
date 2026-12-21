@@ -47,6 +47,29 @@ def test_image_upload_is_protected_until_save_returns_or_raises(context, monkeyp
     assert ctx.store.sweep('incomplete')['removed'] == 1
 
 
+@pytest.mark.parametrize('reset', [True, False])
+def test_interrupted_commentary_upload(context, monkeypatch, reset):
+    class ResetStream(io.BytesIO):
+        def read(self, size=-1):
+            raise ConnectionResetError(104, 'Connection reset by peer')
+
+    # A short, length-limited stream raises Werkzeug's ClientDisconnected.
+    environ = {'wsgi.input': io.BytesIO(), 'CONTENT_LENGTH': '100'}
+    if reset:
+        environ.update({'wsgi.input': ResetStream(), 'wsgi.input_terminated': True})
+
+    errors = []
+    monkeypatch.setattr('routes.match_routes.log_exception', errors.append)
+    response = context.client.post(f'/match/{context.mid}/save-commentary',
+        content_type='application/json', environ_overrides=environ)
+
+    assert response.status_code == 400
+    assert response.get_json()['error'] == 'Commentary upload interrupted'
+    assert not errors
+    assert not hasattr(context.match, 'frontend_commentary_html')
+    assert context.store.metrics()['protected'] == 0
+
+
 def test_commentary_and_admin_inspection_do_not_touch_gameplay(context):
     ctx = context
     ctx.clock[0] = 300
