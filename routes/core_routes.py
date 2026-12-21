@@ -25,6 +25,9 @@ def register_core_routes(
     increment_visit_counter,
     basedir,
 ):
+    public_dir = os.path.join(basedir, "public")
+    changelog_path = os.path.join(app.root_path, "docs", "changelog.txt")
+
     def _active_user_count():
         """Return distinct users with activity inside the presence window.
 
@@ -43,7 +46,7 @@ def register_core_routes(
     def _get_changelog_for_version(version):
         """Return list of bullet strings for the given version block in changelog.txt."""
         try:
-            with open(os.path.join(app.root_path, "changelog.txt")) as f:
+            with open(changelog_path, encoding="utf-8") as f:
                 lines = f.readlines()
         except Exception:
             log_exception(source="backend")
@@ -248,7 +251,7 @@ def register_core_routes(
 
     @app.route("/changelog")
     def changelog():
-        releases = load_changelog(os.path.join(app.root_path, "changelog.txt"))
+        releases = load_changelog(changelog_path)
         return render_template(
             "changelog.html",
             releases=releases,
@@ -258,7 +261,7 @@ def register_core_routes(
     @app.route("/llm.txt")
     @app.route("/llms.txt")
     def llm_guide():
-        return send_from_directory(basedir, "llm.txt", mimetype="text/plain")
+        return send_from_directory(public_dir, "llm.txt", mimetype="text/plain")
 
     @app.route("/favicon.ico")
     def favicon_ico():
@@ -271,12 +274,12 @@ def register_core_routes(
 
     @app.route("/robots.txt")
     def robots_txt():
-        return send_from_directory(basedir, "robots.txt", mimetype="text/plain")
+        return send_from_directory(public_dir, "robots.txt", mimetype="text/plain")
 
     @app.route("/.well-known/security.txt")
     @app.route("/security.txt")
     def security_txt():
-        return send_from_directory(basedir, "security.txt", mimetype="text/plain")
+        return send_from_directory(public_dir, "security.txt", mimetype="text/plain")
 
     @app.route("/sitemap.xml")
     def sitemap_xml():

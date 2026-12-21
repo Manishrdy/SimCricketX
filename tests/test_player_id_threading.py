@@ -20,7 +20,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import db
 from database.models import Match as DBMatch, MatchScorecard, Player as DBPlayer, ExceptionLog
 import engine.match as match_module
-from match_archiver import MatchArchiver
+from services.match_archiver import MatchArchiver
 
 
 def _build_xi(prefix):

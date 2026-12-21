@@ -19,7 +19,7 @@ from database.models import (
 )
 from engine.stats_service import StatsService
 from engine.stats_aggregator import StatsAggregator
-from match_archiver import MatchArchiver
+from services.match_archiver import MatchArchiver
 from database.models import (
     Tournament,
     TournamentFixture,

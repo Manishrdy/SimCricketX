@@ -10,7 +10,7 @@ from flask import Response, flash, jsonify, redirect, render_template, request, 
 from flask_login import current_user, login_user
 from sqlalchemy import func, or_, and_
 from services import admin_workspace as workspace
-from match_archiver import reverse_player_aggregates
+from services.match_archiver import reverse_player_aggregates
 from utils.exception_tracker import log_exception
 from werkzeug.utils import secure_filename
 

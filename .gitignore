@@ -34,7 +34,8 @@ __pycache__/
 env/
 venv/
 .venv/
-.claude/
+.claude/*
+!.claude/CLAUDE.md
 # QA test-account credentials (scripts/dev_test_accounts.py). Covered by .claude/
 # above; listed explicitly so it stays ignored if that line is ever narrowed.
 .claude/test-accounts.json

@@ -96,7 +96,7 @@ def test_unauthorized_upload_releases_lease_without_touching(context):
 
 
 def test_archive_build_uses_lease_and_records_failure(context, monkeypatch):
-    import match_archiver
+    from services import match_archiver
     ctx = context
     ctx.match.data['current_state'] = 'completed'
     with ctx.store.acquire(ctx.mid) as lease:

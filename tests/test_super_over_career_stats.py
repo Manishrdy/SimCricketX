@@ -19,7 +19,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import db
 from database.models import MatchScorecard, Player as DBPlayer
 import engine.match as match_module
-from match_archiver import MatchArchiver
+from services.match_archiver import MatchArchiver
 
 
 def _build_xi(prefix):

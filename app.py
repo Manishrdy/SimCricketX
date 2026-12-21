@@ -64,7 +64,7 @@ from utils.squad_rules import (
     MIN_BOWLING_OPTIONS as SQUAD_MIN_BOWLING_OPTIONS,
 )
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, send_from_directory, send_file, flash, current_app, has_app_context, g
-from match_archiver import MatchArchiver, find_original_json_file, reverse_player_aggregates
+from services.match_archiver import MatchArchiver, find_original_json_file, reverse_player_aggregates
 from engine import motm_service
 from engine.match import Match
 from engine.toss import home_bats_first

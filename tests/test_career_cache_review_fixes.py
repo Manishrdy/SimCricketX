@@ -16,7 +16,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import db
 from database.models import Match as DBMatch, MatchScorecard, Player as DBPlayer
 from engine.stats_service import StatsService
-from match_archiver import reverse_player_aggregates, _recompute_best_bowling
+from services.match_archiver import reverse_player_aggregates, _recompute_best_bowling
 from tests.test_super_over_career_stats import _make_match, _archive
 
 

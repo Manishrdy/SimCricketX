@@ -1,5 +1,7 @@
 """Public /changelog page and its parser."""
 
+from pathlib import Path
+
 from utils.changelog import parse_changelog
 
 SAMPLE = """[2.0.0] 2026-01-02
@@ -28,7 +30,8 @@ def test_changelog_is_public(client):
     resp = client.get("/changelog")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    with open("changelog.txt", encoding="utf-8") as f:
+    changelog = Path(client.application.root_path) / "docs" / "changelog.txt"
+    with changelog.open(encoding="utf-8") as f:
         newest = f.readline().strip().split("]")[0].lstrip("[")
     assert f'id="v{newest}"' in html
 

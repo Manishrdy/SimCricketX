@@ -70,6 +70,7 @@ open htmlcov/index.html
 ```
 SimCricketX/
 ├── tests/
+│   ├── .coveragerc              # Coverage configuration
 │   ├── conftest.py              # Shared fixtures & configuration
 │   ├── test_core_routes.py      # Core routes (home, ground conditions)
 │   ├── test_auth_routes.py      # Authentication & registration
@@ -83,7 +84,6 @@ SimCricketX/
 │   └── workflows/
 │       └── ci.yml               # GitHub Actions CI/CD
 ├── pytest.ini                   # Pytest configuration
-├── .coveragerc                  # Coverage configuration
 └── requirements-dev.txt         # Testing dependencies
 ```
 

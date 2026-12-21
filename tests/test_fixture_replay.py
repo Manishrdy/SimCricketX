@@ -162,7 +162,7 @@ def test_blockers_and_ownership(qa):
 def test_database_failure_preserves_results_and_live_cache(qa,monkeypatch):
     t=tournament(qa);f=fixture(qa,t);m,p=record(qa,f);mid=m.id
     token=token_for(qa,f)
-    import match_archiver
+    from services import match_archiver
     def fail(*args,**kwargs): raise RuntimeError('injected mid-reset failure')
     monkeypatch.setattr(match_archiver,'reverse_player_aggregates',fail)
     assert reset(qa,f,token).status_code==500
@@ -195,7 +195,7 @@ def test_artifact_failure_is_retryable_and_legacy_files_removed(qa,tmp_path,monk
 
 
 def test_invalidated_archiver_cannot_restore_old_result(qa):
-    from match_archiver import MatchArchiver
+    from services.match_archiver import MatchArchiver
     t=tournament(qa);f=fixture(qa,t);m,_=record(qa,f);mid=m.id
     assert reset(qa,f).status_code==200
     archiver=object.__new__(MatchArchiver)

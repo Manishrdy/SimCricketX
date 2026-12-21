@@ -184,7 +184,7 @@ def execute(engine, fixture_id, user_id, token):
                             fixture_id=fixture.id, impact_json=json.dumps(plan))
     db.session.add(receipt)
     db.session.flush()
-    from match_archiver import reverse_player_aggregates
+    from services.match_archiver import reverse_player_aggregates
     target_match = db.session.get(Match, fixture.match_id)
     # Reverse points only once, with cascade disabled: the preview is the reset manifest.
     if fixture.stage != engine.STAGE_LEAGUE or fixture.standings_applied:

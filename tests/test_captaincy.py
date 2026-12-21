@@ -238,7 +238,7 @@ def test_shootout_checkpoint_restores_decisions_and_random_stream(fmt):
 
 
 def test_archive_contains_frozen_settings_and_committed_events(tmp_path):
-    from match_archiver import MatchArchiver
+    from services.match_archiver import MatchArchiver
     data = match_data()
     data['timestamp'] = '2026-10-10T12:00:00'
     data['captaincy_events'] = [{'id': 'captain:1', 'action': 'contain'}]

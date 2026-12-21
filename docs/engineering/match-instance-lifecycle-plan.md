@@ -59,7 +59,7 @@ Review these integration points:
 - `routes/match_routes.py`: restoration, live state, delivery, completion,
   commentary uploads, scorecard uploads, archive creation/download, deletion.
 - `engine/match.py`: automatic archive creation and temporary JSON deletion.
-- `match_archiver.py`: archive contents, locations, ownership, validation,
+- `services/match_archiver.py`: archive contents, locations, ownership, validation,
   and database/statistics side effects.
 - `services/admin_workspace.py`: health loaders and shared cleanup interval.
 - `templates/admin/partials/system_overview.html` and `system_tasks.html`.
@@ -250,7 +250,7 @@ coordinate with the current release state and avoid duplicate version headers.
 Update:
 
 - `version.txt`.
-- `changelog.txt`, preserving existing uncommitted entries and all release history.
+- `docs/changelog.txt`, preserving existing uncommitted entries and all release history.
 - Any other version surfaces actually derived or maintained separately, after
   inspecting how the application displays its version.
 
@@ -345,7 +345,7 @@ Existing uncommitted application/engine/UI edits were preserved.
   release adapter, including deadline fallback; the new executor helper alone
   does not integrate this worker. Inspect its snapshot-only computation and
   pending result handling when defining the full protection duration.
-- `match_archiver.py` publishes ZIPs in `<PROJECT_ROOT>/data`, matching
+- `services/match_archiver.py` publishes ZIPs in `<PROJECT_ROOT>/data`, matching
   `ARCHIVES_FOLDER`. Some comments still mention `data/files`; do not use those
   comments as authoritative paths. ZIP creation currently writes directly to
   the final filename, then validates it. Atomic publication remains to implement.

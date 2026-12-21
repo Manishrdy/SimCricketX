@@ -158,7 +158,7 @@ def test_pool_seed_uses_override_and_zero(authenticated_client, regular_user):
 def test_archive_is_format_isolated_and_idempotent(authenticated_client, teams, monkeypatch, tmp_path):
     import csv
     import engine.match as match_module
-    from match_archiver import MatchArchiver
+    from services.match_archiver import MatchArchiver
     seed(authenticated_client, teams)
     response = authenticated_client.post('/match/setup', json=dict(
         team_home=teams[0].id, team_away=teams[1].id, match_format='T10',

@@ -1942,7 +1942,7 @@ class TournamentEngine:
             return
 
         # Lazy import to avoid circular dependency
-        from match_archiver import reverse_player_aggregates
+        from services.match_archiver import reverse_player_aggregates
 
         scorecards = MatchScorecard.query.filter_by(match_id=match_id).all()
         if scorecards:

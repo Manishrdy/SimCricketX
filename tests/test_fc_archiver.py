@@ -34,8 +34,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import db
 from database.models import Match as DBMatch, MatchScorecard, MatchPartnership, Player as DBPlayer
 import engine.match as match_module
-import match_archiver as match_archiver_module
-from match_archiver import MatchArchiver
+from services import match_archiver as match_archiver_module
+from services.match_archiver import MatchArchiver
 
 
 def _fc_squad(prefix):

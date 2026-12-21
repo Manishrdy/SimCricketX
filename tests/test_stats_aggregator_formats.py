@@ -7,7 +7,7 @@ import pytest
 
 from engine.format_config import format_label
 from engine.stats_aggregator import StatsAggregator
-from match_archiver import MatchArchiver
+from services.match_archiver import MatchArchiver
 
 
 @pytest.mark.parametrize('statuses,expected_nos,expected_average', [

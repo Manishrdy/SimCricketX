@@ -483,7 +483,7 @@ def test_regenerated_archive_uses_current_owner_without_rewriting_snapshot(confi
     import uuid
     from types import SimpleNamespace
     import app as app_module
-    import match_archiver
+    from services import match_archiver
     from database.models import Match
     mid=str(uuid.uuid4())
     snapshot={'match_id':mid,'created_by':old(),'current_state':'completed','match_format':'T20'}

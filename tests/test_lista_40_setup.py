@@ -82,7 +82,7 @@ def test_tour_series_length_and_confirmation(authenticated_client, lista_teams, 
 
 def test_archive_and_csv_label(tmp_path):
     from tests.test_lista_40 import make_match
-    from match_archiver import MatchArchiver
+    from services.match_archiver import MatchArchiver
     m = make_match(); m.data['timestamp'] = '2026-09-20'
     archiver = MatchArchiver(m.data, m)
     archiver.archive_path = tmp_path

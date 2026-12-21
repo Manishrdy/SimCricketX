@@ -2376,7 +2376,7 @@ def register_match_routes(
             archive_revision = MATCH_STORE.begin_archive(archive_lease)
 
             # ??? D) Locate original JSON file on disk ???????????????????????????
-            from match_archiver import find_original_json_file
+            from services.match_archiver import find_original_json_file
             original_json_path = find_original_json_file(match_id)
             _temp_json_created = False
             if not original_json_path:
@@ -2409,7 +2409,7 @@ def register_match_routes(
                 app.logger.warning("[DownloadArchive] No commentary found; using fallback single-line log")
 
             # ??? F) Instantiate MatchArchiver and create ZIP ????????????????????
-            from match_archiver import MatchArchiver
+            from services.match_archiver import MatchArchiver
             archive_meta = dict(match_meta, created_by=current_user.id)
             archiver = MatchArchiver(archive_meta, match_instance)
             zip_name = f"{archiver.folder_name}.zip"

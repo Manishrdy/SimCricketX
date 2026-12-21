@@ -8,7 +8,7 @@ from database.models import Match, MatchScorecard, Player, Tournament, Tournamen
 from engine.format_catalog import SUPPORTED_FORMATS, default_scheduled_overs, squad_format
 from engine.stats_service import StatsService
 from engine.match import Match as LiveMatch
-from match_archiver import MatchArchiver
+from services.match_archiver import MatchArchiver
 from test_super_over_career_stats import _make_match
 
 
@@ -123,7 +123,7 @@ def test_archive_and_rearchive_preserve_zero_not_out_participation(app, regular_
     assert arch._save_to_database() is not False
     db.session.commit()
     assert nonstriker.not_outs == (0 if fmt == 'Hundred' else 1)
-    from match_archiver import reverse_player_aggregates
+    from services.match_archiver import reverse_player_aggregates
     reverse_player_aggregates(MatchScorecard.query.filter_by(match_id=match.match_data['match_id']).all())
     assert nonstriker.not_outs == 0
 
@@ -198,7 +198,7 @@ def test_final_ball_wicket_does_not_count_unneeded_next_batter(app, regular_user
 
 
 def test_legacy_career_reversal_keeps_original_not_out_rule(app, regular_user, test_team):
-    from match_archiver import reverse_player_aggregates
+    from services.match_archiver import reverse_player_aggregates
     player = Player.query.filter_by(team_id=test_team.id).first()
     player.not_outs = 2
     # Before participation markers, a zero-ball not-out did not contribute to

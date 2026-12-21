@@ -47,7 +47,7 @@ from engine.format_catalog import squad_format, balls_per_over
 from engine import fc_weather
 
 # ─── Define PROJECT_ROOT so that we can write to /<project_root>/data/… ─────────────────────────────────────
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class MatchArchiverError(Exception):
