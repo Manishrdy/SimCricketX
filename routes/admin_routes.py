@@ -383,6 +383,86 @@ def register_admin_routes(
             app.logger.error(f"[Admin] Reset password error: {e}", exc_info=True)
             return jsonify({"error": "Failed to reset password"}), 500
 
+    @app.route('/admin/users/unverified')
+    @login_required
+    @admin_required
+    def admin_unverified_users():
+        return render_template('admin/unverified_users.html')
+
+    @app.route('/admin/api/users/unverified/delete', methods=['POST'])
+    @login_required
+    @admin_required
+    def admin_delete_unverified_users():
+        """Use a rolling UTC window or the original minimum-age API filter."""
+        data = request.get_json(silent=True)
+        if (not isinstance(data, dict)
+                or set(data) - {'last_days', 'min_days', 'emails', 'confirm'}
+                or ('last_days' in data) == ('min_days' in data)):
+            return jsonify(error="Specify either last_days or min_days, optional emails and confirm"), 400
+        window = 'last_days' in data
+        days = data['last_days' if window else 'min_days']
+        confirm = data.get('confirm', False)
+        if type(days) is not int or days < 1 or type(confirm) is not bool:
+            return jsonify(error="Use a positive integer day count and boolean confirm"), 400
+        now = datetime.utcnow()
+        try:
+            cutoff = now - timedelta(days=days)
+        except OverflowError:
+            return jsonify(error="Day count out of range"), 400
+
+        actor = current_user.id
+        eligible = DBUser.query.filter(
+            DBUser.email_verified.is_(False), DBUser.is_admin.is_(False),
+            DBUser.id != actor,
+            DBUser.created_at.between(cutoff, now) if window else DBUser.created_at <= cutoff,
+        )
+        if 'emails' in data:
+            emails = data['emails']
+            if not isinstance(emails, list) or not emails or not all(
+                isinstance(e, str) and e.strip() for e in emails
+            ):
+                return jsonify(error="emails must be a nonempty list of addresses"), 400
+            eligible = eligible.filter(DBUser.id.in_({e.strip().lower() for e in emails}))
+
+        if not confirm:
+            rows = eligible.with_entities(DBUser.id, DBUser.created_at).order_by(
+                DBUser.created_at.asc(), DBUser.id.asc()
+            )
+            users = [
+                {"email": email, "created_at": created.isoformat() + "Z",
+                 "days_since_registration": (now - created).days}
+                for email, created in rows
+            ]
+            return jsonify(preview=True, users=users, count=len(users),
+                           matched=[user["email"] for user in users])
+
+        matches = [email for email, in eligible.with_entities(DBUser.id).order_by(DBUser.id)]
+
+        deleted, skipped, failed = [], [], []
+        for email in matches:
+            # delete_user commits each account. Recheck under a write lock
+            # (SQLite ignores FOR UPDATE) so concurrent verification wins if first.
+            if email != email.lower().strip():
+                skipped.append(email)
+                continue
+            try:
+                locked = eligible.filter(DBUser.id == email).update(
+                    {DBUser.email_verified: False}, synchronize_session=False
+                )
+                if not locked:
+                    skipped.append(email)
+                elif delete_user(email, actor):
+                    deleted.append(email)
+                    continue
+                else:
+                    failed.append(email)
+            except Exception as exc:
+                log_exception(exc)
+                failed.append(email)
+            db.session.rollback()
+        return jsonify(preview=False, deleted=deleted, count=len(deleted),
+                       skipped=skipped, failed=failed), 207 if failed else 200
+
     @app.route('/admin/users/<user_email>/delete', methods=['POST'])
     @login_required
     @admin_required

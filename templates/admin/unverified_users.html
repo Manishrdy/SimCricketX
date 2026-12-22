@@ -1,0 +1,144 @@
+{% extends "admin/layout.html" %}
+{% block admin_content %}
+<div class="a-breadcrumb">
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <span class="sep">/</span>
+    <span class="current">Unverified users</span>
+</div>
+<div class="admin-page-header">
+    <h1 class="admin-page-title">Delete unverified users</h1>
+</div>
+<style>
+#cleanup { margin-bottom:1rem; font-size:.9rem }
+
+#cleanup p { color:var(--fg-secondary); margin:.75rem 0 }
+#cleanup .cleanup-bar { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem }
+#cleanup .a-form-input { width:auto; max-width:10rem }
+#cleanup [hidden] { display:none }
+#cleanup-list { max-height:35vh; overflow:auto; margin:.5rem 0 }
+#cleanup-list label { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.6rem; padding:.55rem; overflow-wrap:anywhere; cursor:pointer }
+#cleanup-list time { color:var(--fg-secondary); font-size:.85rem }
+@media (max-width:640px) {
+    #cleanup-list label { grid-template-columns:auto minmax(0,1fr); row-gap:.2rem }
+    #cleanup-list time { grid-column:2 }
+}
+#cleanup-list label:hover, #cleanup-list label:has(:checked) { background:var(--bg-hover,rgba(99,102,241,.08)) }
+#cleanup button:disabled { opacity:.55; cursor:default }
+</style>
+<section class="a-card" id="cleanup">
+    <p>Preview accounts created in the selected period whose email is still unverified. Admins are excluded.</p>
+    <form class="cleanup-bar">
+        <label for="cleanup-age">Created in the last</label>
+        <select id="cleanup-age" class="a-form-input">
+            <option value="1">1 day</option>
+            <option value="3">3 days</option>
+            <option value="7" selected>7 days</option>
+            <option value="30">30 days</option>
+            <option value="custom">Custom days</option>
+        </select>
+        <input id="cleanup-days" class="a-form-input" type="number" min="1" step="1"
+               required disabled hidden aria-label="Custom days" placeholder="Days">
+        <button class="a-btn a-btn-secondary">Preview users</button>
+    </form>
+    <p role="status"></p>
+    <div id="cleanup-results" hidden>
+        <label><input type="checkbox" id="cleanup-all"> Select all</label>
+        <div id="cleanup-list"></div>
+        <button type="button" class="a-btn a-btn-danger" disabled>Delete selected</button>
+    </div>
+</section>
+<script>
+(() => {
+    const panel = document.getElementById('cleanup');
+    const form = panel.querySelector('form');
+    const age = form.querySelector('select');
+    const custom = form.querySelector('input');
+    const status = panel.querySelector('[role=status]');
+    const results = document.getElementById('cleanup-results');
+    const list = document.getElementById('cleanup-list');
+    const all = document.getElementById('cleanup-all');
+    const remove = results.querySelector('button');
+
+    function resetPreview() {
+        results.hidden = true;
+        list.replaceChildren();
+        status.textContent = '';
+        custom.hidden = custom.disabled = age.value !== 'custom';
+    }
+    age.onchange = resetPreview;
+    custom.oninput = resetPreview;
+
+    function updateSelection() {
+        const count = list.querySelectorAll(':checked').length;
+        all.checked = count === list.childElementCount;
+        all.indeterminate = count > 0 && !all.checked;
+        remove.disabled = !count;
+        remove.textContent = 'Delete selected (' + count + ')';
+    }
+    all.onchange = () => {
+        for (const box of list.querySelectorAll('input')) box.checked = all.checked;
+        updateSelection();
+    };
+    list.onchange = updateSelection;
+
+    async function requestCleanup(emails) {
+        const last_days = Number(age.value === 'custom' ? custom.value : age.value);
+        resetPreview();
+        for (const control of form.elements) control.disabled = true;
+        status.textContent = emails ? 'Deleting selected users…' : 'Checking accounts…';
+        try {
+            const response = await fetch({{ url_for('admin_delete_unverified_users')|tojson }}, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json', 'X-CSRFToken': {{ csrf_token()|tojson }}},
+                body: JSON.stringify(emails ? {last_days, emails, confirm:true} : {last_days})
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error);
+            if (emails) {
+                const remaining = emails.length - data.count - data.failed.length;
+                window.alert('Deleted ' + data.count + ' of ' + emails.length + ' selected accounts.' +
+                    (remaining ? '\nSkipped ' + remaining + ' ineligible or unavailable accounts.' : '') +
+                    (data.failed.length ? '\nFailed to delete ' + data.failed.join(', ') : ''));
+                location.reload();
+                return;
+            }
+            for (const {email, created_at, days_since_registration: days} of data.users) {
+                const label = document.createElement('label');
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.value = email;
+                const address = document.createElement('span');
+                address.textContent = email;
+                const joined = document.createElement('time');
+                joined.dateTime = created_at;
+                joined.title = created_at;
+                joined.textContent = `Joined ${created_at.slice(0, 10)} UTC · ${days} ${days === 1 ? 'day' : 'days'} ago`;
+                label.append(box, address, joined);
+                list.append(label);
+            }
+            status.textContent = data.count ? 'Matching users (' + data.count + ') · Oldest first' : 'No matching users.';
+            results.hidden = !data.count;
+            updateSelection();
+        } catch {
+            status.textContent = emails ? 'Deletion could not be confirmed. Preview again to check which accounts remain.'
+                                        : 'Could not load users. Check your session and try again.';
+        } finally {
+            for (const control of form.elements) control.disabled = false;
+            custom.disabled = custom.hidden;
+        }
+    }
+    form.onsubmit = event => {
+        event.preventDefault();
+        requestCleanup();
+    };
+    remove.onclick = () => {
+        const emails = Array.from(list.querySelectorAll(':checked'), box => box.value);
+        if (!emails.length) return;
+        const target = emails.length === 1 ? emails[0] : emails.length + ' selected users';
+        if (window.confirm('Permanently delete ' + target + ' and their account data? This cannot be undone.')) {
+            requestCleanup(emails);
+        }
+    };
+})();
+</script>
+{% endblock %}

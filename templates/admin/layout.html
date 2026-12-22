@@ -68,7 +68,7 @@
                 <div class="admin-nav-label">Management</div>
                 <ul class="admin-nav-items">
                     <li><a href="/admin/users" data-label="Users"
-                            class="admin-nav-link {% if request.endpoint in ['admin_users','admin_user_detail','admin_user_360','admin_create_user','admin_user_analytics','admin_user_login_history'] %}active{% endif %}">
+                            class="admin-nav-link {% if request.endpoint in ['admin_users','admin_unverified_users','admin_user_detail','admin_user_360','admin_create_user','admin_user_analytics','admin_user_login_history'] %}active{% endif %}">
                             <i class="fas fa-users"></i> <span>Users</span>
                         </a></li>
                     <li><a href="{{ url_for('admin_identity.overview') }}" data-label="Identity"
