@@ -39,3 +39,21 @@ def test_changelog_is_public(client):
 def test_public_pages_link_to_changelog(client):
     for path in ("/", "/login", "/register"):
         assert "/changelog" in client.get(path).get_data(as_text=True)
+
+
+def test_home_loads_current_version_changelog(authenticated_client, monkeypatch):
+    logged = []
+    monkeypatch.setattr(
+        "routes.core_routes.log_exception",
+        lambda *args, **kwargs: logged.append((args, kwargs)),
+    )
+
+    resp = authenticated_client.get("/")
+    assert resp.status_code == 200
+    assert logged == []
+
+    root = Path(authenticated_client.application.root_path)
+    version = (root / "version.txt").read_text(encoding="utf-8").strip()
+    html = resp.get_data(as_text=True)
+    assert f"Version {version}" in html
+    assert 'id="changelog-backdrop"' in html
