@@ -10,6 +10,12 @@ The 114 additions use a shared short-format pitch for T10, T20 and Hundred, with
 
 Startup inserts missing official IDs derived from permanent slugs. Keep slugs stable when renaming venues. Existing IDs are skipped, so use the admin editor to change a deployed profile. A matching display name never links a personal ground to an official one.
 
+### Browsing the catalogue
+
+`/stadiums` lists official grounds as compact rows grouped by country, with instant search and country, pitch and sort controls. My stadiums is a separate tab and opens first once the user has any.
+
+`config/stadium_locations.json` holds each official ground's country, city and optional search aliases, keyed by catalogue slug. It is for browsing only and never affects matches. **Add an entry here whenever you add a ground**; a test enforces it. It is a separate file because `scripts/append_official_stadiums.py` pins a hash of the catalogue. Countries follow cricket boards, so West Indies and England & Wales are single groups.
+
 ## Simple profiles
 
 Stadiums have five editable inputs: name, one default pitch per format, outfield speed, four fixed boundary distances, and average temperature. Numerical starter values are **simulation presets**, not measured historical datasets or calibrated statistical fits.
@@ -51,7 +57,8 @@ Weather and day/night remain ordinary match settings. Standard weather scripts a
 
 All stadium routes require login; writes use the application's CSRF protection.
 
-- `GET /stadiums` and `GET /api/stadiums?q=&kind=&page=` search visible active stadiums by name and official/private collection. API pages contain 25 records.
+- `GET /stadiums?kind=&q=&country=&pitch=` shows one collection; search covers name, city, country and aliases.
+- `GET /api/stadiums?q=&kind=&page=` searches visible active stadiums by name and official/private collection. API pages contain 25 records.
 - `GET /stadiums/new`, `GET /stadiums/<id>` display the simple editor/detail page; POST saves a new immutable revision.
 - `GET /api/stadiums/<id>` returns identity, schema version and current simple profile, including accessible retired records.
 - `POST /api/stadiums` creates a private stadium from the five profile fields.

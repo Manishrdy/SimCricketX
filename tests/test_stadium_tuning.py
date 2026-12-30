@@ -440,9 +440,9 @@ def test_catalogue_add_action_and_admin_official_editor(app, qa):
     # The no-JS form performs adoption and returns to My stadiums, never to detail.
     response = qa.post(f'/stadiums/{source.id}/add', data={'revision': source.current_revision})
     assert response.status_code == 302 and response.location.endswith('/stadiums?kind=custom')
-    page = BeautifulSoup(qa.get('/stadiums').data, 'html.parser')
+    page = BeautifulSoup(qa.get('/stadiums?kind=official').data, 'html.parser')
     button = page.select_one(f'form[action="/stadiums/{source.id}/add"] button')
-    assert button.has_attr('disabled') and button.get_text() == 'Added to My stadiums'
+    assert button.has_attr('disabled') and button.get_text() == '✓ Added'
     detail = BeautifulSoup(qa.get('/stadiums/' + source.id).data, 'html.parser')
     assert detail.select_one('#adopt-stadium')
     assert not detail.select_one('.stadium-actions a')

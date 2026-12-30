@@ -199,3 +199,63 @@
 .stadium-explorer button.ground-use-link { width: 100%; border: 0; cursor: pointer; font: inherit; font-size: .74rem; text-align: left; }
 .stadium-explorer button.ground-use-link:disabled { cursor: default; opacity: .75; }
 .ground-add-status:not(.sr-only) { font-size: .8rem; margin: 8px 0 0; }
+
+/* Catalogue browser: countries of compact rows. */
+.stadium-explorer [hidden] { display: none !important; }
+.grounds-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.stadium-explorer .grounds-header h1 { color: var(--text-main, var(--fg)); font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 0 0 6px; }
+.stadium-explorer .grounds-header p { margin: 0; font-size: .88rem; }
+.grounds-header-actions { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.stadium-explorer .grounds-header .button { background: var(--grounds-ink); color: var(--card-bg); font-size: .83rem; white-space: nowrap; }
+.grounds-header + .grounds-collection { margin-top: 24px; }
+.stadium-explorer .grounds-search select { width: auto; flex: 0 1 auto; }
+.grounds-results { min-height: 32px; }
+.grounds-results > div { display: flex; align-items: center; gap: 18px; }
+.stadium-explorer button.grounds-expand { background: none; border: 0; color: var(--grounds-ink); font-size: .78rem; padding: 8px 0; }
+.stadium-explorer .grounds-reset-button { color: var(--card-bg); }
+.ground-groups, .ground-flat { border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); overflow: hidden; }
+.ground-group + .ground-group { border-top: 1px solid var(--card-border); }
+.stadium-explorer .ground-group > summary { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; font-size: .95rem; font-weight: 600; color: var(--text-main, var(--fg)); list-style: none; }
+.ground-group > summary::-webkit-details-marker { display: none; }
+.ground-group > summary::before { content: ''; width: 7px; height: 7px; border: solid var(--grounds-ink); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.ground-group[open] > summary::before { transform: rotate(45deg); }
+.ground-group > summary:hover { background: var(--grounds-soft); }
+.stadium-explorer .ground-group > summary:focus-visible, .stadium-explorer .ground-row :focus-visible { outline-offset: -3px; }
+.ground-group-count { font: .72rem var(--font-mono); color: var(--grounds-muted); }
+.ground-rows { list-style: none; margin: 0; padding: 0; }
+.ground-row { display: flex; align-items: center; gap: 20px; padding: 8px 18px; border-top: 1px solid var(--card-border); }
+.ground-flat .ground-row:first-child { border-top: 0; }
+.ground-group .ground-row { padding-left: 37px; }
+.ground-row-main { flex: 1; min-width: 0; }
+.stadium-explorer .ground-row-main > a { display: block; color: var(--text-main, var(--fg)); font-size: .9rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.stadium-explorer .ground-row-main > a:hover { color: var(--grounds-ink); text-decoration: underline; }
+.ground-row-main > span { font-size: .76rem; color: var(--grounds-muted); }
+.ground-group .ground-row-country { display: none; }
+.ground-row-facts { display: flex; margin: 0; }
+.ground-row-facts > div:first-child { width: 86px; }
+.ground-row-facts > div:last-child { width: 128px; }
+.ground-row-facts dt { font-size: .66rem; color: var(--grounds-muted); }
+.ground-row-facts dd { margin: 0; font: 500 .8rem var(--font-mono); color: var(--text-main, var(--fg)); }
+.stadium-explorer button.ground-row-add { min-width: 92px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--grounds-soft); color: var(--grounds-ink); font-size: .78rem; white-space: nowrap; }
+.stadium-explorer button.ground-row-add:disabled { background: none; color: var(--grounds-muted); cursor: default; }
+.ground-row .ground-add-status:not(.sr-only) { max-width: 180px; }
+@media (max-width: 760px) {
+  .grounds-header { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .grounds-header-actions { width: 100%; justify-content: space-between; flex-direction: row-reverse; }
+  .stadium-explorer .grounds-header .grounds-team-link { margin-top: 0; font-size: .78rem; }
+  .stadium-explorer .grounds-search { flex-wrap: wrap; }
+  .grounds-search-field { flex-basis: 100%; }
+  .stadium-explorer .grounds-search select { flex: 1 1 40%; min-width: 0; padding-inline: 8px; text-overflow: ellipsis; }
+  .stadium-explorer .grounds-search input, .stadium-explorer .grounds-search select { font-size: 16px; }
+  .stadium-explorer .grounds-tabs a { font-size: .85rem; }
+  .grounds-tabs a span { font-size: .7rem; }
+  .ground-row, .ground-group .ground-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; padding: 10px 14px; }
+  .ground-row-main { grid-column: 1; }
+  .ground-row-facts { grid-column: 1; grid-row: 2; gap: 12px; }
+  .ground-row-facts > div:first-child, .ground-row-facts > div:last-child { width: auto; }
+  .ground-row-facts dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ground-row-facts dd { font-size: .74rem; }
+  .ground-row .ground-edit-link { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .ground-row .ground-add-form { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .stadium-explorer button.ground-row-add { min-height: 44px; }
+}

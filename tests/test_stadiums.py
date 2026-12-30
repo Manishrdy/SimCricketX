@@ -106,6 +106,74 @@ def test_catalogue_seed_idempotent_and_pages(app, qa):
     assert qa.get('/stadiums/new').status_code == 200
 
 
+def _catalogue_page(client, query='kind=official'):
+    from bs4 import BeautifulSoup
+    return BeautifulSoup(client.get('/stadiums?' + query).data, 'html.parser')
+
+
+def _shown(page):
+    return [row.select_one('.ground-row-main a').get_text()
+            for row in page.select('.ground-row') if not row.has_attr('hidden')]
+
+
+def test_every_official_ground_has_a_location():
+    import json
+    from pathlib import Path
+    from services.stadiums import official_locations
+    slugs = {entry['slug'] for entry in json.loads(Path('config/stadium_catalogue.json').read_text())}
+    locations = official_locations().values()
+    assert {entry['slug'] for entry in locations} == slugs
+    assert all(entry['country'].strip() and entry['city'].strip() for entry in locations)
+
+
+def test_catalogue_groups_every_ground_by_country(app, qa):
+    page = _catalogue_page(qa)
+    assert len(_shown(page)) == 130
+    groups = page.select('.ground-group')
+    names = [group['data-country'] for group in groups]
+    assert names == sorted(names) and 'Other grounds' not in names
+    assert not any(group.has_attr('open') for group in groups)
+    for group in groups:
+        assert int(group.select_one('.ground-group-count').get_text()) == len(group.select('.ground-row'))
+
+
+@pytest.mark.parametrize('query,expected', [
+    ('q=mumbai', {'Wankhede Stadium', 'Brabourne Stadium', 'DY Patil Stadium'}),
+    ('q=MA+Chidambaram', {'M. A. Chidambaram Stadium'}),
+    ('q=lords', {"Lord's"}),
+    ('q=bangalore', {'M. Chinnaswamy Stadium'}),
+    ('q=zimbabwe+bulawayo', {'Queens Sports Club, Bulawayo', 'Bulawayo Athletic Club'}),
+    ('country=Namibia', {'Wanderers Cricket Ground, Windhoek', 'United Cricket Club Ground, Windhoek'}),
+    ('q=no-such-ground', set()),
+])
+def test_catalogue_search_covers_name_city_and_country(app, qa, query, expected):
+    page = _catalogue_page(qa, 'kind=official&' + query)
+    assert set(_shown(page)) == expected
+    assert page.select_one('[data-no-results]').has_attr('hidden') == bool(expected)
+
+
+def test_catalogue_pitch_filter(app, qa):
+    page = _catalogue_page(qa, 'kind=official&pitch=Green')
+    rows = [row for row in page.select('.ground-row') if not row.has_attr('hidden')]
+    assert rows and {row['data-pitch'] for row in rows} == {'Green'}
+
+
+def test_stadiums_opens_on_my_stadiums_once_there_are_some(app, qa):
+    def tab():
+        return _catalogue_page(qa, '').select_one('.grounds-collection')['data-kind']
+
+    assert tab() == 'official'
+    source = Stadium.query.filter_by(slug='wankhede').one()
+    assert qa.post(f'/api/stadiums/{source.id}/adopt', json={'revision': 1}).status_code == 200
+    assert tab() == 'custom'
+    # The copy keeps its source's city, and the source reads as already added.
+    mine = _catalogue_page(qa, 'kind=custom&q=mumbai')
+    assert mine.select_one('.ground-card').get('hidden') is None
+    assert mine.select_one('.ground-location').get_text() == 'Mumbai, India'
+    row = next(r for r in _catalogue_page(qa).select('.ground-row') if 'Wankhede' in r.get_text())
+    assert row.select_one('.ground-row-add').has_attr('disabled')
+
+
 def test_new_team_requires_existing_new_format_stadium(app, qa):
     form = dict(team_name='New team', short_code='NEW', home_ground='Text ground', pitch_preference='Hard')
     assert qa.post('/team/create', data=form).status_code == 400

@@ -1,6 +1,11 @@
 """Stadium identity, access, immutable revisions and simple profile validation."""
 from copy import deepcopy
+from functools import lru_cache
+import json
 import math
+from pathlib import Path
+import re
+import unicodedata
 from uuid import uuid4, uuid5, NAMESPACE_URL
 
 from database import db
@@ -114,15 +119,49 @@ def team_venue_error(team, user_id):
     return None
 
 
+def official_id(slug):
+    return str(uuid5(NAMESPACE_URL, 'simcricketx:stadium:' + slug))
+
+
+@lru_cache(maxsize=1)
+def official_locations():
+    """Browsing-only country/city data keyed by official stadium ID.
+
+    Kept apart from stadium_catalogue.json, whose contents are pinned by the
+    hash in scripts/append_official_stadiums.py. Never feeds match conditions.
+    """
+    path = Path(__file__).resolve().parent.parent / 'config/stadium_locations.json'
+    entries = json.loads(path.read_text(encoding='utf-8'))
+    return {official_id(slug): {**entry, 'slug': slug} for slug, entry in entries.items()}
+
+
+def search_words(text):
+    """Fold accents, case and punctuation. Mirrored in stadium_catalogue.js."""
+    text = unicodedata.normalize('NFKD', text)
+    text = ''.join(c for c in text if not unicodedata.combining(c)).lower()
+    return re.sub(r'[^a-z0-9]+', ' ', re.sub("['\u2019]", '', text)).strip()
+
+
+def stadium_search_text(name, location=None):
+    location = location or {}
+    text = search_words(' '.join([name, *(location.get(k, '') for k in ('city', 'country', 'aliases', 'slug'))]))
+    # "M. A. Chidambaram" should also be found by typing "MA Chidambaram".
+    initials = [run.replace(' ', '') for run in re.findall(r'\b[a-z](?: [a-z])+\b', text)]
+    return ' '.join([text, *initials])
+
+
+def stadium_matches(search_text, query):
+    """Every typed word must start a word in the stadium's search text."""
+    return all(f' {word}' in f' {search_text}' for word in search_words(query).split())
+
+
 def seed_catalogue():
     """Seed reviewed identity data and explicitly labelled estimated profiles."""
-    import json
-    from pathlib import Path
     path = Path(__file__).resolve().parent.parent / 'config/stadium_catalogue.json'
     if not path.exists():
         return
     for entry in json.loads(path.read_text()):
-        ident = str(uuid5(NAMESPACE_URL, 'simcricketx:stadium:' + entry['slug']))
+        ident = official_id(entry['slug'])
         if db.session.get(Stadium, ident):
             continue
         profile = validate_profile(entry['profile'])

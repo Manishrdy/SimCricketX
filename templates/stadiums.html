@@ -3,50 +3,87 @@
 {% block title %}Stadiums · SimCricketX{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/stadiums.css') }}">{% endblock %}
 {% block content %}
-{% set active_kind = request.args.get('kind', '') %}
+{% set filtering = filters.q or filters.country or filters.pitch %}
 <div class="stadium-page stadium-explorer">
 <nav class="stadium-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Stadiums</span></nav>
-<header class="grounds-hero">
-  <div class="grounds-hero-copy"><span class="grounds-eyebrow"><span aria-hidden="true">◉</span> THE GROUND COLLECTION</span><h1>Every ground.<br>A different game.</h1><p>Find your home advantage. Explore iconic venues or build a ground with a character of its own.</p><a class="button" href="{{ url_for('stadium_detail') }}"><span aria-hidden="true">＋</span> Create stadium</a></div>
-  <div class="grounds-hero-art">{{ ground() }}<span class="grounds-art-label">THE STAGE IS YOURS</span></div>
-  <div class="grounds-hero-stats"><span><strong>{{ total_stadiums }}</strong> available grounds</span><span><strong>{{ collection_counts.custom }}</strong> your creations</span></div>
+<header class="grounds-header">
+  <div><h1>Stadiums</h1><p>Add a ground to My stadiums to use it, or build your own.</p></div>
+  <div class="grounds-header-actions"><a class="grounds-team-link" href="{{ url_for('manage_teams') }}">Manage teams <span aria-hidden="true">↗</span></a><a class="button" href="{{ url_for('stadium_detail') }}"><span aria-hidden="true">＋</span> Create stadium</a></div>
 </header>
-<section id="ground-collection" class="grounds-collection" aria-labelledby="collection-title">
-  <div class="grounds-section-heading"><div><span class="grounds-eyebrow">EXPLORE THE VENUES</span><h2 id="collection-title">Choose your next home ground</h2></div><a class="grounds-team-link" href="{{ url_for('manage_teams') }}">Manage teams <span aria-hidden="true">↗</span></a></div>
+<section id="ground-collection" class="grounds-collection" aria-label="Stadium collection" data-kind="{{ active_kind }}">
   <nav class="grounds-tabs" aria-label="Stadium collections">
-  {% for kind, label, count in [('', 'All stadiums', total_stadiums), ('official', 'Official catalogue', collection_counts.official), ('custom', 'My stadiums', collection_counts.custom)] %}
-  <a href="{{ url_for('stadiums', kind=kind, q=request.args.get('q','')) }}" class="{{ 'is-active' if active_kind == kind else '' }}" {% if active_kind == kind %}aria-current="page"{% endif %}>{{ label }} <span>{{ count }}</span></a>
+  {% for kind, label in [('custom', 'My stadiums'), ('official', 'Official catalogue')] %}
+  <a href="{{ url_for('stadiums', kind=kind) }}" class="{{ 'is-active' if active_kind == kind else '' }}" {% if active_kind == kind %}aria-current="page"{% endif %}>{{ label }} <span data-count="{{ kind }}">{{ collection_counts[kind] }}</span></a>
   {% endfor %}
   </nav>
+  {% if stadiums %}
   <form class="grounds-search" method="get" role="search">
     <input type="hidden" name="kind" value="{{ active_kind }}">
-    <div class="grounds-search-field"><label class="sr-only" for="ground-query">Search by stadium name</label><span aria-hidden="true">⌕</span><input id="ground-query" name="q" value="{{ request.args.get('q','') }}" placeholder="Search stadiums…" type="search"></div>
-    <button type="submit">Search</button>
-    {% if request.args.get('q') %}<a class="grounds-reset" href="{{ url_for('stadiums', kind=active_kind) }}">Clear filters</a>{% endif %}
+    <div class="grounds-search-field"><label class="sr-only" for="ground-query">Search stadiums by name, city or country</label><span aria-hidden="true">⌕</span><input id="ground-query" name="q" value="{{ filters.q }}" placeholder="Search name, city or country" type="search" autocomplete="off"></div>
+    {% if active_kind == 'official' %}
+    <label class="sr-only" for="ground-country">Country</label>
+    <select id="ground-country" name="country"><option value="">All countries</option>{% for country, _ in groups %}<option {% if filters.country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}</select>
+    <label class="sr-only" for="ground-pitch">T20 pitch</label>
+    <select id="ground-pitch" name="pitch"><option value="">Any T20 pitch</option>{% for pitch in pitches %}<option value="{{ pitch }}" {% if filters.pitch == pitch %}selected{% endif %}>{{ pitch }} pitch</option>{% endfor %}</select>
+    <label class="sr-only" for="ground-sort">Sort stadiums</label>
+    <select id="ground-sort" data-js-only hidden><option value="">Group by country</option><option value="name">Name A–Z</option><option value="short">Shortest boundaries</option><option value="long">Longest boundaries</option></select>
+    {% endif %}
+    <button type="submit" data-no-js>Search</button>
   </form>
+  <div class="grounds-results"><p role="status" aria-live="polite" data-results>{{ match_count }} {{ 'stadium' if match_count == 1 else 'stadiums' }}</p>
+    <div><a class="grounds-reset" href="{{ url_for('stadiums', kind=active_kind) }}" {% if not filtering %}hidden{% endif %}>Clear filters</a>{% if active_kind == 'official' %}<button class="grounds-expand" type="button" data-js-only hidden>Expand all</button>{% endif %}</div></div>
+  {% endif %}
   <p class="grounds-update-status sr-only" role="status" aria-live="polite"></p>
-  <div class="grounds-results"><p><strong>{{ stadiums|length }}</strong> {{ 'stadium' if stadiums|length == 1 else 'stadiums' }} {{ 'found' if request.args.get('q') else 'to explore' }}</p><span>Find a venue. Make it yours.</span></div>
-  <div class="grounds-grid">
-  {% for s in stadiums %}
-  <article class="ground-card" style="--ground-hue: {{ [158, 192, 36, 218][loop.index0 % 4] }}">
-    <div class="ground-card-art"><span class="ground-collection-badge">{{ 'Private ground' if s.kind == 'custom' else 'Official catalogue' }}</span>{{ ground() }}</div>
-    <div class="ground-card-body"><h3>{{ s.name }}</h3>
-      <dl class="ground-facts"><div><dt>T20 pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div><div><dt>Boundaries (m)</dt><dd>{{ s.dimensions_m.straight_a }} / {{ s.dimensions_m.straight_b }} straight<br>{{ s.dimensions_m.square_a }} / {{ s.dimensions_m.square_b }} square</dd></div><div><dt>Outfield speed</dt><dd>{{ s.outfield_speed }}×</dd></div><div><dt>Average temperature</dt><dd>{{ s.average_temperature_c }}°C</dd></div></dl>
-      <p class="ground-confidence">Simulation preset · revision {{ s.revision }}</p>
-      <div class="ground-card-actions"><a class="ground-view-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}">Explore stadium <span aria-hidden="true">↗</span></a>{% if s.kind == 'custom' or current_user.is_admin %}<a class="ground-edit-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}#stadium-editor" aria-label="Edit {{ s.name }}">Edit stadium</a>{% endif %}</div>
-      {% if s.kind == 'official' or s.schema_version != 3 %}
+
+  {% if active_kind == 'official' %}
+  <div class="ground-groups">
+  {% for country, grounds in groups %}
+  {% set matches = grounds|selectattr('match')|list|length %}
+  <details class="ground-group" data-country="{{ country }}" {% if filtering and matches %}open{% endif %} {% if not matches %}hidden{% endif %}>
+    <summary><span>{{ country }}</span><span class="ground-group-count">{{ matches }}</span></summary>
+    <ul class="ground-rows">
+    {% for s in grounds %}
+    {% set d = s.dimensions_m %}{% set straight = (d.straight_a + d.straight_b) / 2 %}{% set square = (d.square_a + d.square_b) / 2 %}
+    <li class="ground-row" data-ground data-search="{{ s.search }}" data-country="{{ country }}" data-pitch="{{ s.pitch_defaults.T20 }}" data-size="{{ straight + square }}" {% if not s.match %}hidden{% endif %}>
+      <div class="ground-row-main"><a href="{{ url_for('stadium_detail', stadium_id=s.id) }}">{{ s.name }}</a><span>{{ s.location.city }}<span class="ground-row-country">{{ ' · ' if s.location.city }}{{ country }}</span></span></div>
+      <dl class="ground-row-facts"><div><dt>T20 pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div><div><dt>Straight / square</dt><dd>{{ '%g' % straight }} / {{ '%g' % square }} m</dd></div></dl>
+      {% if current_user.is_admin %}<a class="ground-edit-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}#stadium-editor" aria-label="Edit {{ s.name }}">Edit</a>{% endif %}
       <form class="ground-add-form" method="post" action="{{ url_for('add_stadium', stadium_id=s.id) }}" data-adopt-url="{{ url_for('adopt_stadium_api', stadium_id=s.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ s.revision }}">
-        <button class="ground-use-link" type="submit" {% if s.in_my_stadiums %}disabled{% endif %}>{{ 'Added to My stadiums' if s.in_my_stadiums else 'Add to My stadiums' if s.kind == 'official' else 'Adopt stadium conditions' }}</button>
+        <button class="ground-row-add" type="submit" aria-label="{{ s.name ~ ' is in My stadiums' if s.in_my_stadiums else 'Add ' ~ s.name ~ ' to My stadiums' }}" {% if s.in_my_stadiums %}disabled{% endif %}>{{ '✓ Added' if s.in_my_stadiums else '＋ Add' }}</button>
+        <p class="ground-add-status sr-only" role="status"></p>
+      </form>
+    </li>
+    {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+  </div>
+  <ul class="ground-rows ground-flat" hidden></ul>
+  {% elif stadiums %}
+  <div class="grounds-grid">
+  {% for s in stadiums %}
+  <article class="ground-card" data-ground data-search="{{ s.search }}" {% if not s.match %}hidden{% endif %} style="--ground-hue: {{ [158, 192, 36, 218][loop.index0 % 4] }}">
+    <div class="ground-card-art"><span class="ground-collection-badge">Private ground</span>{{ ground() }}</div>
+    <div class="ground-card-body">{% if s.location.city %}<p class="ground-location">{{ s.location.city }}, {{ s.location.country }}</p>{% endif %}<h3>{{ s.name }}</h3>
+      <dl class="ground-facts"><div><dt>T20 pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div><div><dt>Boundaries (m)</dt><dd>{{ s.dimensions_m.straight_a }} / {{ s.dimensions_m.straight_b }} straight<br>{{ s.dimensions_m.square_a }} / {{ s.dimensions_m.square_b }} square</dd></div><div><dt>Outfield speed</dt><dd>{{ s.outfield_speed }}×</dd></div><div><dt>Average temperature</dt><dd>{{ s.average_temperature_c }}°C</dd></div></dl>
+      <p class="ground-confidence">Simulation preset · revision {{ s.revision }}</p>
+      <div class="ground-card-actions"><a class="ground-view-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}">Explore stadium <span aria-hidden="true">↗</span></a><a class="ground-edit-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}#stadium-editor" aria-label="Edit {{ s.name }}">Edit stadium</a></div>
+      {% if s.schema_version != 3 %}
+      <form class="ground-add-form" method="post" action="{{ url_for('add_stadium', stadium_id=s.id) }}" data-adopt-url="{{ url_for('adopt_stadium_api', stadium_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ s.revision }}">
+        <button class="ground-use-link" type="submit">Adopt stadium conditions</button>
         <p class="ground-add-status sr-only" role="status"></p>
       </form>
       {% else %}<a class="ground-use-link" href="{{ url_for('create_team',stadium_id=s.id) }}">Use for new team</a>{% endif %}
     </div>
   </article>
-  {% else %}
-  <section class="grounds-empty">{{ ground() }}<h3>{{ 'Your home ground starts here' if active_kind == 'custom' and not request.args.get('q') else 'No grounds match your search' }}</h3><p>{{ 'Create a private stadium with your own surface and boundary dimensions.' if active_kind == 'custom' and not request.args.get('q') else 'Try a different name, or clear your filters to explore again.' }}</p><a class="button" href="{{ url_for('stadium_detail') }}">Create stadium</a>{% if request.args.get('q') %}<a class="grounds-reset" href="{{ url_for('stadiums',kind=active_kind) }}">Clear filters</a>{% endif %}</section>
   {% endfor %}
   </div>
+  {% else %}
+  <section class="grounds-empty">{{ ground() }}<h3>Your home ground starts here</h3><p>Add a ground from the official catalogue, or create one with your own surface and boundaries.</p><a class="button" href="{{ url_for('stadiums', kind='official') }}">Browse the catalogue</a></section>
+  {% endif %}
+  {% if stadiums %}<section class="grounds-empty" data-no-results {% if match_count %}hidden{% endif %}><h3>No grounds match your search</h3><p>Try a different name, city or country, or clear your filters.</p><a class="button grounds-reset-button" href="{{ url_for('stadiums', kind=active_kind) }}">Clear filters</a></section>{% endif %}
   <aside class="grounds-note"><span aria-hidden="true">ⓘ</span><p>Every ground has its own character. Conditions are simulation profiles, not live forecasts. Add an official ground to My stadiums to use it. Admin updates apply until you save your own changes; your custom settings stay private.</p></aside>
 </section>
 </div>

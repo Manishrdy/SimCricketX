@@ -7,7 +7,8 @@ from database.models import Stadium, StadiumRevision, StadiumRevisionV3, Stadium
 from sqlalchemy.exc import IntegrityError
 from services.stadium_tuning import (create_personal, adopt, playable_stadium, capture_baselines, default_settings, validate_settings, official_baselines, propagate_official_revision)
 from services.stadiums import (visible_stadiums, accessible_stadium, stadium_dict,
-    current_profile, neutral_profile, validate_profile, BOUNDARIES, temperature_wear_multiplier)
+    current_profile, neutral_profile, validate_profile, BOUNDARIES, temperature_wear_multiplier,
+    official_locations, stadium_search_text, stadium_matches)
 from engine.ground_config import get_pitch_options
 from engine.format_catalog import SUPPORTED_FORMATS
 
@@ -31,9 +32,8 @@ def register_stadium_routes(app):
         ranges['ListA40'] = phase_ranges(get_any_format('ListA', scheduled_overs=40))
         return {'stadium_choices': choices, 'stadium_phase_ranges': ranges, 'stadium_tuning_formats': SUPPORTED_FORMATS}
 
-    def catalogue(rows=None):
-        if rows is None:
-            rows = [stadium_dict(s) for s in visible_stadiums(current_user.id).all()]
+    def catalogue():
+        rows = [stadium_dict(s) for s in visible_stadiums(current_user.id).all()]
         q = request.args.get('q', '').casefold().strip()
         kind = request.args.get('kind', '')
         return sorted([s for s in rows if
@@ -43,15 +43,37 @@ def register_stadium_routes(app):
     @app.get('/stadiums')
     @login_required
     def stadiums():
-        rows = [stadium_dict(s) for s in visible_stadiums(current_user.id).all()]
-        added = {receipt.source_stadium_id for receipt in StadiumAdoption.query.join(
+        rows = sorted([stadium_dict(s) for s in visible_stadiums(current_user.id).all()],
+                      key=lambda s: s['name'].casefold())
+        # Copies keep their source's location, so they can be found by city too.
+        sources = {receipt.stadium_id: receipt.source_stadium_id for receipt in StadiumAdoption.query.join(
             Stadium, Stadium.id == StadiumAdoption.stadium_id).filter(
             StadiumAdoption.user_id == current_user.id, Stadium.status == 'active').all()}
+        added = set(sources.values())
+        counts = {kind: sum(s['kind'] == kind for s in rows) for kind in ('official', 'custom')}
+        kind = request.args.get('kind', '')
+        if kind not in counts:
+            kind = 'custom' if counts['custom'] else 'official'
+        filters = {key: request.args.get(key, '').strip() for key in ('q', 'country', 'pitch')}
+        if kind == 'custom':
+            filters.update(country='', pitch='')
+        locations = official_locations()
+        rows = [s for s in rows if s['kind'] == kind]
+        groups = {}
         for row in rows:
             row['in_my_stadiums'] = row['id'] in added
-        counts = {kind: sum(s['kind'] == kind for s in rows) for kind in ('official', 'custom')}
-        return render_template('stadiums.html', stadiums=catalogue(rows),
-            collection_counts=counts, total_stadiums=len(rows))
+            row['location'] = locations.get(sources.get(row['id'], row['id'])) or {'country': 'Other grounds', 'city': ''}
+            row['search'] = stadium_search_text(row['name'], row['location'])
+            # Every row is rendered; the page filters in place. This is the
+            # same filter for the first paint and for visitors without JS.
+            row['match'] = (stadium_matches(row['search'], filters['q'])
+                and filters['country'] in ('', row['location']['country'])
+                and filters['pitch'] in ('', row['pitch_defaults']['T20']))
+            groups.setdefault(row['location']['country'], []).append(row)
+        return render_template('stadiums.html', stadiums=rows, active_kind=kind, filters=filters,
+            groups=sorted(groups.items(), key=lambda g: (g[0] == 'Other grounds', g[0])),
+            pitches=sorted({s['pitch_defaults']['T20'] for s in rows}),
+            match_count=sum(s['match'] for s in rows), collection_counts=counts)
 
     @app.get('/api/stadiums')
     @login_required
