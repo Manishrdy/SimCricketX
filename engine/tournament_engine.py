@@ -1,4 +1,5 @@
 from database import db
+from engine import tournament_groups
 from database.models import (
     Tournament, TournamentTeam, TournamentFixture, Match, Team,
     MatchScorecard, MatchPartnership,
@@ -30,6 +31,7 @@ class TournamentEngine:
     - round_robin_knockout: Round robin league + semi-finals + final
     - double_round_robin_knockout: Double round robin + semi-finals + final
     - ipl_style: League stage + IPL-style playoffs (Qualifier 1, Eliminator, Qualifier 2, Final)
+    - groups: Two to four league groups followed by a knockout bracket
     - custom_series: User-defined series of matches between 2 teams
     """
 
@@ -47,6 +49,7 @@ class TournamentEngine:
     MODE_ROUND_ROBIN_KNOCKOUT = 'round_robin_knockout'
     MODE_DOUBLE_ROUND_ROBIN_KNOCKOUT = 'double_round_robin_knockout'
     MODE_IPL_STYLE = 'ipl_style'
+    MODE_GROUPS = 'groups'
     MODE_CUSTOM_SERIES = 'custom_series'
 
     # Stage constants
@@ -85,6 +88,7 @@ class TournamentEngine:
         MODE_DOUBLE_ROUND_ROBIN_KNOCKOUT: 4,
         MODE_IPL_STYLE: 4,  # IPL-style needs exactly 4 qualifiers from league
         MODE_CUSTOM_SERIES: 2,
+        MODE_GROUPS: 6,
     }
 
     def __init__(self):
@@ -157,6 +161,8 @@ class TournamentEngine:
             modes.append((self.MODE_IPL_STYLE, 'IPL Style Playoffs',
                           f'Double round robin + IPL-style playoffs (Q1, Eliminator, Q2, Final) ({rr_matches * 2 + 4} matches)'))
 
+        if num_teams >= 6:
+            modes.append((self.MODE_GROUPS, 'Groups + Knockouts', 'Split teams into 2–4 groups.'))
         return modes
 
     def _count_round_robin_matches(self, n: int) -> int:
@@ -191,7 +197,7 @@ class TournamentEngine:
             team_ids: List of team IDs to include
             mode: Tournament mode (default: round_robin)
             playoff_teams: Number of teams qualifying for playoffs (for modes with knockouts)
-            series_config: Configuration for custom series mode
+            series_config: Match definitions for a series, or groups and format for a group draw
             format_type: Cricket format for all matches ('T20' or 'ListA', default: 'T20')
             creation_token: Optional idempotency token for one creation intent
             stadium_ids: Optional 1–15 playable venues; None preserves legacy/tour behavior
@@ -224,6 +230,10 @@ class TournamentEngine:
         # way for a friendlier redirect+flash on the normal path.
         if mode not in self.MIN_TEAMS:
             raise ValueError(f"Unknown tournament mode: {mode!r}")
+
+        if mode == self.MODE_GROUPS:
+            tournament_groups.validate_draw(series_config, team_ids)
+            playoff_teams = 4 if len(series_config['groups']) == 2 else 8
 
         # Validate and deduplicate team IDs (preserve order)
         team_ids = list(dict.fromkeys(team_ids))
@@ -282,6 +292,8 @@ class TournamentEngine:
                 Team.id.in_(team_ids),
                 Team.user_id == user_id
             ).all()
+            if mode == self.MODE_GROUPS and any(team.is_placeholder for team in existing_teams):
+                raise ValueError('A placeholder cannot join a group.')
             if len(existing_teams) != len(team_ids):
                 found_ids = {t.id for t in existing_teams}
                 missing = set(team_ids) - found_ids
@@ -334,7 +346,10 @@ class TournamentEngine:
         """
         Generate fixtures based on tournament mode.
         """
-        if mode == self.MODE_ROUND_ROBIN:
+        if mode == self.MODE_GROUPS:
+            self._generate_groups(tournament, series_config)
+
+        elif mode == self.MODE_ROUND_ROBIN:
             self._generate_round_robin(tournament.id, team_ids, double=False)
 
         elif mode == self.MODE_DOUBLE_ROUND_ROBIN:
@@ -358,6 +373,43 @@ class TournamentEngine:
         elif mode == self.MODE_CUSTOM_SERIES:
             self._generate_custom_series(tournament.id, team_ids, series_config)
 
+    def _generate_groups(self, tournament, config):
+        groups = config['groups']
+        league = []
+        for letter, ids in zip('ABCD', groups):
+            fixtures = self._generate_round_robin(tournament.id, ids, config['format'] != 'round_robin')
+            for fixture in fixtures:
+                fixture.stage_description = f'Group {letter}'
+            league.extend(fixtures)
+        last = max(f.round_number for f in league)
+        if config['format'] == 'ipl_style':
+            for pairs in tournament_groups.cross_rounds(*groups):
+                last += 1
+                for home, away in pairs:
+                    fixture = self._new_fixture(
+                        tournament_id=tournament.id, home_team_id=home, away_team_id=away,
+                        round_number=last, stage=self.STAGE_LEAGUE, status='Scheduled',
+                        stage_description='A vs B')
+                    db.session.add(fixture)
+                    league.append(fixture)
+        for number, fixture in enumerate(sorted(league, key=lambda f: f.round_number), 1):
+            fixture.series_match_number = number
+
+        stages = {4: (self.STAGE_KNOCKOUT_QF, 'Quarterfinal'),
+                  2: (self.STAGE_KNOCKOUT_SF, 'Semifinal'), 1: (self.STAGE_FINAL, 'Final')}
+        for start, count in self.bracket_rounds(tournament.playoff_teams):
+            last += 1
+            stage, label = stages[count]
+            for i in range(count):
+                description = f'{label} {i + 1}' if count > 1 else label
+                if start == 0 and len(groups) != 3:
+                    pairings = (['A1 vs B2', 'B1 vs A2'] if count == 2 else
+                                ['A1 vs B2', 'C1 vs D2', 'B1 vs A2', 'D1 vs C2'])
+                    description += ' · ' + pairings[i]
+                db.session.add(self._new_fixture(
+                    tournament_id=tournament.id, round_number=last, stage=stage,
+                    stage_description=description, bracket_position=start + i, status='Locked'))
+
     def _generate_round_robin(self, tournament_id: int, team_ids: list, double: bool = False):
         """
         Generate Round Robin fixtures using Circle Method.
@@ -367,6 +419,7 @@ class TournamentEngine:
             team_ids: List of team IDs
             double: If True, generates double round robin (home & away)
         """
+        fixtures = []
         teams = team_ids[:]
         if len(teams) % 2 != 0:
             teams.append(None)  # Dummy team for bye
@@ -414,12 +467,14 @@ class TournamentEngine:
                             status='Scheduled'
                         )
                         db.session.add(fixture)
+                        fixtures.append(fixture)
                         series_match_number += 1
 
                 # Rotate list (Circle method)
                 teams_copy = [teams_copy[0]] + [teams_copy[-1]] + teams_copy[1:-1]
 
             round_offset += rounds
+        return fixtures
 
     def _generate_knockout(self, tournament_id: int, team_ids: list):
         """
@@ -753,6 +808,30 @@ class TournamentEngine:
         if not tournament:
             return False
 
+        if tournament.mode == self.MODE_GROUPS:
+            if tournament.current_stage != self.STAGE_LEAGUE:
+                return self._check_knockout_progression(tournament)
+            fixtures = TournamentFixture.query.filter_by(tournament_id=tournament.id)
+            if fixtures.filter(TournamentFixture.stage == self.STAGE_LEAGUE,
+                               TournamentFixture.status != 'Completed').count():
+                return False
+            standings = self.get_standings(tournament.id)
+            groups = json.loads(tournament.series_config)['groups']
+            rows = tournament_groups.tables(groups, standings)
+            if list(map(len, rows)) != list(map(len, groups)):
+                return False
+            pairs = tournament_groups.seeds(rows, standings)
+            opening = fixtures.filter(TournamentFixture.bracket_position < len(pairs)).order_by(
+                TournamentFixture.bracket_position).all()
+            if len(opening) != len(pairs) or any(f.status != 'Locked' for f in opening):
+                return False
+            for fixture, pair in zip(opening, pairs):
+                fixture.home_team_id, fixture.away_team_id = pair
+                fixture.status = 'Scheduled'
+            tournament.current_stage = opening[0].stage
+            db.session.flush()
+            return True
+
         if tournament.mode not in [self.MODE_ROUND_ROBIN_KNOCKOUT,
                                    self.MODE_DOUBLE_ROUND_ROBIN_KNOCKOUT,
                                    self.MODE_IPL_STYLE,
@@ -1005,23 +1084,25 @@ class TournamentEngine:
             count //= 2
         return rounds
 
+    def _bracket_size(self, tournament):
+        if tournament.mode == self.MODE_GROUPS:
+            return tournament.playoff_teams
+        return self._next_power_of_two(len(tournament.participating_teams))
+
     def get_feeder_fixtures(self, tournament, fixture):
         """The two fixtures whose winners feed `fixture`, else (None, None).
 
         (None, None) means the question doesn't apply: `fixture` is in the
         first round, isn't in a bracket, or belongs to a mode whose
-        bracket_positions aren't a knockout tree. Only MODE_KNOCKOUT lays
-        its positions out as the power-of-two tree this math assumes — the
-        playoff placeholder modes reuse positions 1/2/3 for a completely
-        different shape, so reading them through this geometry would return
-        confident nonsense.
+        bracket positions aren't a knockout tree. Group brackets use the
+        number of qualifiers rather than the full tournament size.
         """
         if fixture is None or fixture.bracket_position is None:
             return None, None
-        if not tournament or tournament.mode != self.MODE_KNOCKOUT:
+        if not tournament or tournament.mode not in (self.MODE_KNOCKOUT, self.MODE_GROUPS):
             return None, None
 
-        next_power = self._next_power_of_two(len(tournament.participating_teams))
+        next_power = self._bracket_size(tournament)
         rounds = self.bracket_rounds(next_power)
 
         for r_idx in range(1, len(rounds)):
@@ -1169,8 +1250,7 @@ class TournamentEngine:
             return False # _check_tournament_completion will handle status
 
         # Identify next round fixtures
-        num_teams = len(tournament.participating_teams)
-        next_power = self._next_power_of_two(num_teams)
+        next_power = self._bracket_size(tournament)
 
         # Find the first match of the next round
         # Bracket positions for round R (starting R=1):
@@ -1320,7 +1400,7 @@ class TournamentEngine:
                 -(t.points or 0),
                 -((t.won or 0) / t.played) if t.played else 0.0,
                 -(t.won or 0),
-                -(t.runs_scored or 0),
+                -(t.runs_scored or 0), t.team_id,
             ))
             return teams
 
@@ -1330,13 +1410,17 @@ class TournamentEngine:
             TournamentTeam.points.desc(),
             TournamentTeam.net_run_rate.desc(),
             TournamentTeam.won.desc(),
-            TournamentTeam.runs_scored.desc()  # Deterministic tie-breaker
+            TournamentTeam.runs_scored.desc(), TournamentTeam.team_id.asc()
         ).all()
 
     def _get_hundred_standings(self, tournament):
         """Apply ECB 16.9.3 without re-running head-to-head on reduced ties."""
         teams = TournamentTeam.query.filter_by(tournament_id=tournament.id).all()
         by_id = {team.team_id: team for team in teams}
+        membership = {}
+        if tournament.mode == self.MODE_GROUPS:
+            groups = json.loads(tournament.series_config)['groups']
+            membership = {tid: i for i, group in enumerate(groups) for tid in group}
         head_points = dict.fromkeys(by_id, 0)
         head_played = dict.fromkeys(by_id, 0)
         balls = dict.fromkeys(by_id, 0)
@@ -1360,7 +1444,7 @@ class TournamentEngine:
             wickets[away] += match.home_team_wickets or 0
             # The comparison pool is ALL teams on equal points, even if NRR
             # already separates some of them (16.9.3(b)).
-            if by_id[home].points != by_id[away].points:
+            if membership.get(home) != membership.get(away) or by_id[home].points != by_id[away].points:
                 continue
             for team_id in (home, away):
                 head_played[team_id] += 1
@@ -1910,7 +1994,7 @@ class TournamentEngine:
                 # tournament whose stage claimed it was finished. (Tour
                 # series escaped it only because refresh_tour recomputes
                 # current_stage below; standalone ones had nothing to.)
-                if cascade and tournament.mode in [self.MODE_ROUND_ROBIN_KNOCKOUT,
+                if cascade and tournament.mode in [self.MODE_GROUPS, self.MODE_ROUND_ROBIN_KNOCKOUT,
                                        self.MODE_DOUBLE_ROUND_ROBIN_KNOCKOUT,
                                        self.MODE_IPL_STYLE]:
                     self._reset_post_league_fixtures(match.tournament_id)

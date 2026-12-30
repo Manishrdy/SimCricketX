@@ -101,8 +101,8 @@
             <div class="stat-card">
                 <div class="stat-icon leader"><i class="fas fa-chart-line"></i></div>
                 <div class="stat-content">
-                    <div class="stat-value">{{ standings[0].points if standings else 0 }}</div>
-                    <div class="stat-label">Leader Points</div>
+                    <div class="stat-value">{{ group_tables|length if group_tables else (standings[0].points if standings else 0) }}</div>
+                    <div class="stat-label">{{ 'Groups' if group_tables else 'Leader Points' }}</div>
                 </div>
             </div>
             {% else %}
@@ -127,13 +127,18 @@
                 <h2 class="section-title">
                     <i class="fas fa-ranking-star"></i> Points Table
                 </h2>
-                <div class="section-subtitle">League Standings</div>
+                <div class="section-subtitle">{{ group_format or 'League Standings' }}</div>
             </div>
 
             <div class="standings-container">
                 {% if standings %}
-                {% for team in standings %}
-                <div class="standing-row {% if loop.index <= 4 %}qualified{% endif %}">
+                {% if group_tables %}
+                <p>Top two per group advance{% if group_tables|length == 3 %}, plus the two best third-place teams by points per match, then standings order{% endif %}. Highlighted places are provisional during the group stage.</p>
+                {% endif %}
+                {% for table in group_tables or [standings] %}
+                {% if group_tables %}<h3>Group {{ 'ABCD'[loop.index0] }}</h3>{% endif %}
+                {% for team in table %}
+                <div class="standing-row {% if (group_tables and team.team_id in qualifying_ids) or (not group_tables and loop.index <= 4) %}qualified{% endif %}">
                     <div class="rank-badge">
                         <span class="rank-num">{{ loop.index }}</span>
                     </div>
@@ -141,7 +146,11 @@
                         <div class="team-stripe" style="--team-color: {{ team.team.team_color }}"></div>
                         <div class="team-details">
                             <div class="team-name-row">{{ team.team.name }}</div>
-                            <div class="team-stats-mini">{{ team.played }}P • {{ team.won }}W • {{ team.lost }}L • {{ team.drawn }}D</div>
+                            <div class="team-stats-mini">{{ team.played }}P • {{ team.won }}W • {{ team.lost }}L • {{ team.drawn }}D
+                                {% if group_tables|length == 3 and loop.index == 3 and team.played %}
+                                <br>{{ "%.3f"|format(team.points / team.played) }} pts per match
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                     <div class="stats-section">
@@ -167,6 +176,7 @@
                         </div>
                     </div>
                 </div>
+                {% endfor %}
                 {% endfor %}
                 {% else %}
                 <div class="empty-state">
@@ -201,7 +211,7 @@
                             {% if fixture.stage and fixture.stage != 'league' %}
                                 {{ fixture.stage_description or fixture.stage|replace('_',' ')|title }}
                             {% else %}
-                                Match {{ fixture.series_match_number or loop.index }}
+                                Match {{ fixture.series_match_number or loop.index }}{% if group_tables %} · {{ fixture.stage_description }}{% endif %}
                             {% endif %}
                         </span>
                         <span class="status-badge {{ fixture.status|lower }}">

@@ -49,7 +49,7 @@ def downstream_fixtures(engine, fixture):
     tournament = fixture.tournament
     query = TournamentFixture.query.filter_by(tournament_id=tournament.id)
     if fixture.stage == engine.STAGE_LEAGUE:
-        if tournament.mode in (engine.MODE_ROUND_ROBIN_KNOCKOUT,
+        if tournament.mode in (engine.MODE_GROUPS, engine.MODE_ROUND_ROBIN_KNOCKOUT,
                                engine.MODE_DOUBLE_ROUND_ROBIN_KNOCKOUT, engine.MODE_IPL_STYLE):
             return query.filter(TournamentFixture.stage != engine.STAGE_LEAGUE).order_by(TournamentFixture.id).all()
         return []
@@ -76,7 +76,7 @@ def downstream_fixtures(engine, fixture):
 def impact(engine, fixture, user_id):
     if fixture.tournament.user_id != user_id:
         raise ReplayError('Fixture not found.', 404)
-    if fixture.tournament.mode not in ('round_robin', 'double_round_robin', 'custom_series', 'knockout', 'round_robin_knockout', 'double_round_robin_knockout', 'ipl_style'):
+    if fixture.tournament.mode not in ('groups', 'round_robin', 'double_round_robin', 'custom_series', 'knockout', 'round_robin_knockout', 'double_round_robin_knockout', 'ipl_style'):
         raise ReplayError('This tournament format is not supported for replay.')
     if fixture.status != 'Completed' or not fixture.match_id:
         raise ReplayError('Only a completed fixture with a recorded match can be replayed.')

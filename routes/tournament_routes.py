@@ -7,6 +7,7 @@ import secrets
 from flask import flash, redirect, render_template, request, url_for, jsonify
 from flask_login import current_user, login_required
 from sqlalchemy import func as sa_func
+from engine import tournament_groups
 from utils.exception_tracker import log_exception
 from utils.squad_rules import team_squad_readiness_error
 
@@ -266,6 +267,16 @@ def register_tournament_routes(
                         return redirect(url_for("create_tournament_route"))
 
                 series_config = None
+                if mode == "groups":
+                    draws = request.form.getlist("group_draw")
+                    if len(draws) != 1 or len(request.form.getlist("mode")) != 1:
+                        raise ValueError("Submit a single group draw.")
+                    try:
+                        series_config = json.loads(draws[0])
+                    except (ValueError, RecursionError):
+                        raise ValueError("Invalid group draw.") from None
+                elif "group_draw" in request.form:
+                    raise ValueError("Group assignments require Groups + Knockouts.")
                 if mode == "custom_series":
                     if len(team_ids) != 2:
                         flash("Custom series requires exactly 2 teams.", "error")
@@ -352,6 +363,17 @@ def register_tournament_routes(
 
         _retry_replay_cleanup(tournament_id)
         standings = tournament_engine.get_standings(tournament_id)
+
+        group_tables = []
+        group_format = None
+        qualifying_ids = set()
+        if t.mode == "groups":
+            config = json.loads(t.series_config)
+            group_format = config["format"].replace("_", " ").title().replace("Ipl", "IPL")
+            group_tables = tournament_groups.tables(config["groups"], standings)
+            if all(len(rows) >= 3 for rows in group_tables):
+                qualifying_ids = {tid for pair in tournament_groups.seeds(group_tables, standings)
+                                  for tid in pair}
 
         # Eagerly load fixtures with relationships to avoid N+1
         fixtures = (
@@ -514,6 +536,9 @@ def register_tournament_routes(
             "tournaments/dashboard.html",
             tournament=t,
             standings=standings,
+            group_tables=group_tables,
+            group_format=group_format,
+            qualifying_ids=qualifying_ids,
             fixtures=fixtures,
             next_fixture_id=next_fixture_id,
             tour_blocked=tour_blocked,

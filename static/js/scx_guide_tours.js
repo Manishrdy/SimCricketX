@@ -558,7 +558,7 @@
             {
                 target: '#modeGrid',
                 title: 'How it plays out',
-                body: `<p>League, knockout, or both. Each option shows how many matches it takes. Playoff formats unlock with 4+ teams, and a custom series with exactly 2.</p>`,
+                body: `<p>League, knockout, or both. Each option shows how many matches it takes. Playoffs unlock with 4 teams, groups with 6, and a custom series with exactly 2. Choose Groups + Knockouts to drag teams into groups or assign them by menu.</p>`,
             },
             {
                 target: '#submitBtn',

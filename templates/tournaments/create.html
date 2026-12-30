@@ -95,8 +95,7 @@
             {% if teams %}
             <div class="teams-selection-grid" id="teamsGrid">
                 {% for team in teams %}
-                <label class="team-select-card"
-                       data-formats="{{ team.profiles | map(attribute='format_type') | list | join(',') }}">
+                <label class="team-select-card">
                     <input type="checkbox" name="team_ids" value="{{ team.id }}" onchange="updateTeamSelection()">
                     <div class="card-inner">
                         <div class="team-avatar" data-team-color="{{ team.team_color }}">
@@ -145,7 +144,7 @@
                 <i class="fas fa-cogs"></i>
                 <h2>Tournament Format</h2>
             </div>
-            <p class="section-desc">Choose how matches will be structured. Some modes require minimum team counts.</p>
+            <p class="section-desc">Choose how matches will be structured. Select at least 6 teams for groups, or 12 for three or four groups.</p>
 
             <div class="mode-selection-grid" id="modeGrid" role="radiogroup" aria-label="Tournament format">
                 <!-- Modes will be dynamically populated -->
@@ -153,6 +152,35 @@
                     <i class="fas fa-hand-pointer"></i>
                     <p>Select at least 2 teams to see available formats</p>
                 </div>
+            </div>
+
+            <div id="groupOptions" hidden>
+                <div class="draw-controls">
+                    <label>Groups
+                        <select id="groupCount" onchange="renderGroups()">
+                            <option>2</option><option>3</option><option>4</option>
+                        </select>
+                    </label>
+                    <label>Group format
+                        <select id="groupFormat" onchange="renderGroups()">
+                            <option value="round_robin">Round robin</option>
+                            <option value="double_round_robin">Double round robin</option>
+                            <option value="ipl_style">IPL style</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="drawRules"></p>
+                <div class="draw-tools">
+                    <h3>Assign teams</h3>
+                    <div class="draw-actions">
+                        <button type="button" id="clearDraw">Clear groups</button>
+                        <button type="button" id="fillDraw">Auto-fill</button>
+                    </div>
+                </div>
+                <p class="draw-hint">Drag teams or choose Move. Auto-fill puts remaining teams in the smallest groups.</p>
+                <div id="drawBoard"></div>
+                <p id="drawStatus" role="status"></p>
+                <input type="hidden" disabled name="group_draw" id="groupDraw">
             </div>
 
             <!-- Custom Series Options (hidden by default) -->
@@ -238,6 +266,7 @@
 
     // Mode definitions with icons and colors
     const modeConfig = {
+        groups: { icon: 'fa-layer-group', color: '#31bda0' },
         'round_robin': {
             icon: 'fa-circle-nodes',
             color: '#61afef',
@@ -291,15 +320,15 @@
 
         let visibleCount = 0;
         document.querySelectorAll('.team-select-card').forEach(card => {
-            const formats = (card.dataset.formats || '').split(',').filter(Boolean);
+            const cb = card.querySelector('input[type="checkbox"]');
+            const formats = teamFormats[cb.value] || [];
             const hasFormat = formats.includes(format);
             if (hasFormat) {
                 card.style.display = '';
-                card.querySelector('input[type="checkbox"]').disabled = false;
+                cb.disabled = false;
                 visibleCount++;
             } else {
                 card.style.display = 'none';
-                const cb = card.querySelector('input[type="checkbox"]');
                 cb.checked = false;
                 cb.disabled = true;
             }
@@ -342,6 +371,7 @@
 
         // Update available modes
         updateAvailableModes(count);
+        renderGroups();
     }
 
     function updateAvailableModes(numTeams) {
@@ -428,6 +458,11 @@
             });
         }
 
+        if (numTeams >= 6) modes.push({
+            id: 'groups', name: 'Groups + Knockouts',
+            desc: 'Assign teams to groups and qualify by group standings.'
+        });
+
         // Render mode cards
         let html = '';
         modes.forEach((mode, index) => {
@@ -496,8 +531,149 @@
         // Enable submit button
         document.getElementById('submitBtn').disabled = isSubmitting;
 
+        renderGroups();
         // Show/hide custom series options
         updateCustomSeriesVisibility();
+    }
+
+    const assignments = new Map();
+
+    function renderGroups() {
+        const panel = document.getElementById('groupOptions');
+        if (!panel) return false;
+        const field = document.getElementById('groupDraw');
+        panel.hidden = selectedMode !== 'groups';
+        field.disabled = panel.hidden;
+        field.value = '';
+        if (panel.hidden && !assignments.size) return false;
+        const teams = Array.from(document.querySelectorAll('input[name="team_ids"]:checked:not(:disabled)'));
+        const ids = new Set(teams.map(t => t.value));
+        for (const id of assignments.keys()) {
+            if (!ids.has(id)) assignments.delete(id);
+        }
+        if (panel.hidden) return false;
+
+        const selector = document.getElementById('groupCount');
+        const count = Number(selector.value);
+        const format = document.getElementById('groupFormat');
+        const ipl = format.querySelector('[value="ipl_style"]');
+        ipl.disabled = ipl.hidden = count !== 2;
+        if (ipl.disabled && format.value === 'ipl_style') format.value = 'round_robin';
+        const minimum = count === 3 ? 4 : 3;
+        const capacity = Math.ceil(teams.length / count);
+        const groups = Array.from({length: count}, () => []);
+        const labels = ['Unassigned', ...Array.from('ABCD'.slice(0, count), c => 'Group ' + c)];
+        for (const team of teams) {
+            const group = groups[assignments.get(team.value) - 1];
+            if (group && group.length < capacity) group.push(Number(team.value));
+            else assignments.delete(team.value);
+        }
+
+        const rules = count === 2 ? 'A1 plays B2 and B1 plays A2 in the semifinals.'
+            : count === 3 ? 'The top two per group and the two best third-place teams by points per match reach the quarterfinals.'
+            : 'The top two per group reach the quarterfinals.';
+        const schedule = format.value === 'ipl_style' ? 'Play twice within each group and once across groups.'
+            : format.value === 'round_robin' ? 'Play once within each group.' : 'Play twice within each group.';
+        document.getElementById('drawRules').textContent = schedule + ' ' + rules;
+        const board = document.getElementById('drawBoard');
+        const fill = document.getElementById('fillDraw');
+        const clear = document.getElementById('clearDraw');
+        clear.disabled = !assignments.size;
+        clear.onclick = () => {
+            assignments.clear();
+            renderGroups();
+        };
+        fill.disabled = teams.length < minimum * count || assignments.size === teams.length;
+        fill.onclick = () => {
+            const sizes = groups.map(group => group.length);
+            for (const team of teams) {
+                if (assignments.has(team.value)) continue;
+                const smallest = sizes.indexOf(Math.min(...sizes));
+                assignments.set(team.value, smallest + 1);
+                sizes[smallest]++;
+            }
+            renderGroups();
+        };
+        board.replaceChildren();
+        function move(id, target) {
+            if (!ids.has(id) || target === (assignments.get(id) || 0)) return;
+            if (target && groups[target - 1].length >= capacity) {
+                document.getElementById('drawStatus').textContent = labels[target] + ' is full. Move a team out first.';
+                return;
+            }
+            if (target) assignments.set(id, target);
+            else assignments.delete(id);
+            renderGroups();
+            document.getElementById('move-team-' + id).focus({preventScroll:true});
+        }
+
+        labels.forEach((label, index) => {
+            const zone = document.createElement('div');
+            zone.className = 'draw-zone';
+            const members = teams.filter(t => (assignments.get(t.value) || 0) === index);
+            const title = document.createElement('strong');
+            title.textContent = !index && !members.length ? 'Team pool' : label;
+            const badge = document.createElement('span');
+            badge.textContent = index ? members.length + ' / ' + capacity
+                : members.length ? members.length + ' left' : 'All assigned';
+            title.append(badge);
+            zone.append(title);
+            if (index && !members.length) {
+                const empty = document.createElement('div');
+                empty.className = 'draw-empty';
+                empty.textContent = 'Drop teams here';
+                zone.append(empty);
+            }
+            zone.ondragover = event => { event.preventDefault(); zone.classList.add('over'); };
+            zone.ondragleave = event => {
+                if (!zone.contains(event.relatedTarget)) zone.classList.remove('over');
+            };
+            zone.ondrop = event => {
+                event.preventDefault();
+                zone.classList.remove('over');
+                move(event.dataTransfer.getData('text/plain'), index);
+            };
+            for (const team of members) {
+                const card = document.createElement('div');
+                card.className = 'draw-team';
+                card.draggable = true;
+                card.ondragstart = event => event.dataTransfer.setData('text/plain', team.value);
+                const name = team.closest('label').querySelector('.team-name').textContent.trim();
+                const text = document.createElement('span');
+                text.textContent = name;
+                const menu = document.createElement('select');
+                menu.id = 'move-team-' + team.value;
+                menu.setAttribute('aria-label', 'Move ' + name);
+                const prompt = new Option('Move', '', true, true);
+                prompt.disabled = true;
+                menu.add(prompt);
+                labels.forEach((target, i) => {
+                    if (index === i) return;
+                    const full = i > 0 && groups[i - 1].length >= capacity;
+                    const option = new Option(target + (full ? ' (full)' : ''), i);
+                    option.disabled = full;
+                    menu.add(option);
+                });
+                menu.onchange = () => move(team.value, Number(menu.value));
+                card.append(text, menu);
+                zone.append(card);
+            }
+            board.append(zone);
+        });
+        const sizes = groups.map(group => group.length);
+        const valid = ids.size === teams.length && assignments.size === teams.length &&
+            Math.min(...sizes) >= minimum && Math.max(...sizes) - Math.min(...sizes) <= 1;
+        const league = sizes.reduce((total, n) => total + n * (n - 1), 0) /
+            (format.value === 'round_robin' ? 2 : 1) + (format.value === 'ipl_style' ? sizes[0] * sizes[1] : 0);
+        document.getElementById('drawStatus').textContent = valid
+            ? league + ' group matches · ' + (count === 2 ? 3 : 7) + ' knockout matches'
+            : teams.length < minimum * count ? 'Select at least ' + minimum * count + ' teams for ' + count + ' groups.'
+            : assignments.size === teams.length ? 'Move a team from the largest group to the smallest group.'
+            : 'Each group needs ' +
+              [...new Set([Math.floor(teams.length / count), capacity])].join(' or ') + ' teams.';
+        document.getElementById('submitBtn').disabled = !valid || isSubmitting;
+        if (valid) field.value = JSON.stringify({groups, format:format.value});
+        return valid;
     }
 
     function updateCustomSeriesVisibility() {
@@ -571,6 +747,10 @@
             return false;
         }
 
+        if (mode === 'groups' && !renderGroups()) {
+            alert(document.getElementById('drawStatus').textContent);
+            return false;
+        }
         // Mode-specific validation
         if (mode === 'custom_series' && checked !== 2) {
             alert("Custom series requires exactly 2 teams.");
@@ -597,6 +777,7 @@
         if (!submitBtn) return;
         submitBtn.disabled = !document.getElementById('selectedMode').value;
         submitBtn.innerHTML = '<i class="fas fa-trophy"></i> Create Tournament';
+        if (document.getElementById('selectedMode').value === 'groups') renderGroups();
         // Preserve the token: Back after a lost response retries the same intent.
     });
 
@@ -934,6 +1115,147 @@
     }
 
     /* --- Mode Selection Grid --- */
+    #groupOptions {
+        scroll-margin-top: 5rem;
+        container-type: inline-size;
+        margin-top: 1.5rem;
+        --draw-muted: color-mix(in srgb, var(--fg) 75%, var(--card-bg));
+        --draw-tint: color-mix(in srgb, var(--accent) 7%, var(--card-bg));
+    }
+    .draw-controls {
+        display: grid;
+        grid-template-columns: minmax(6rem, 1fr) 2fr;
+        gap: .85rem;
+    }
+    .draw-controls label { font-size: .86rem; font-weight: 600; }
+    #groupOptions select, #groupOptions button {
+        min-width: 0;
+        font: inherit;
+        color: var(--fg);
+        border-radius: 9px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        cursor: pointer;
+    }
+    #groupOptions .draw-controls select {
+        display: block;
+        width: 100%;
+        margin-top: .35rem;
+        padding: .55rem .7rem;
+        min-height: 44px;
+        font-size: .95rem;
+        font-weight: 500;
+    }
+    #drawRules, .draw-hint { color: var(--draw-muted); font-size: .85rem; line-height: 1.5; }
+    #drawRules { margin: .65rem 0 1.25rem; }
+    .draw-tools, .draw-actions, .draw-zone strong {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .draw-tools { padding-top: 1rem; border-top: 1px solid var(--card-border); }
+    .draw-tools h3 { margin: 0; font-size: 1.08rem; }
+    .draw-actions { font-size: .85rem; font-weight: 600; }
+    #groupOptions button { padding: .48rem .8rem; }
+    #groupOptions #fillDraw { color: var(--accent); background: var(--draw-tint); }
+    #groupOptions button:disabled { opacity: .5; cursor: default; }
+    #groupOptions :is(button:enabled, select):hover { border-color: var(--accent); }
+    #groupOptions :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .draw-hint { margin: .35rem 0 .85rem; }
+    #drawBoard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    #drawBoard:has(> :last-child:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .draw-zone {
+        --zone: var(--accent);
+        display: grid;
+        align-content: start;
+        gap: .45rem;
+        min-width: 0;
+        padding: .75rem;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--zone) 5%, var(--card-bg));
+        border: 1px solid color-mix(in srgb, var(--zone) 22%, var(--card-border));
+    }
+    .draw-zone:first-child {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        background: var(--bg);
+        border-color: var(--card-border);
+    }
+    .draw-zone:nth-child(3) { --zone: #5387da; }
+    .draw-zone:nth-child(4) { --zone: #ac72d9; }
+    .draw-zone:nth-child(5) { --zone: #d68b38; }
+    .draw-zone strong { grid-column: 1 / -1; font-size: .92rem; margin-bottom: .15rem; }
+    .draw-zone strong span {
+        padding: .1rem .55rem;
+        background: color-mix(in srgb, var(--zone) 12%, var(--card-bg));
+        border-radius: 1rem;
+        font-size: .79rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .draw-zone:not(:first-child) strong { justify-content: flex-start; }
+    .draw-zone:not(:first-child) strong span { margin-left: auto; }
+    .draw-zone:not(:first-child) strong::before {
+        content: ''; width: .6rem; height: .6rem; background: var(--zone); border-radius: 50%;
+    }
+    .draw-zone.over { outline: 2px solid var(--zone); background: color-mix(in srgb, var(--zone) 14%, var(--card-bg)); }
+    .draw-empty {
+        display: grid;
+        place-items: center;
+        min-height: 4.25rem;
+        border: 1px dashed color-mix(in srgb, var(--zone) 50%, var(--card-border));
+        border-radius: 8px;
+        color: var(--draw-muted);
+        font-size: .84rem;
+    }
+    .draw-team {
+        display: grid;
+        grid-template-columns: 9px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: .5rem;
+        padding: .32rem .35rem .32rem .6rem;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 9px;
+        cursor: grab;
+        font-weight: 600;
+        font-size: .87rem;
+        line-height: 1.3;
+    }
+    .draw-team::before {
+        content: ''; height: 15px; opacity: .65;
+        background: radial-gradient(circle, var(--draw-muted) 1.1px, transparent 1.4px) center / 4.5px 5px;
+    }
+    .draw-team:hover { border-color: var(--zone); }
+    .draw-team span { overflow-wrap: anywhere; }
+    #groupOptions .draw-team select {
+        width: 4.6rem;
+        height: 2.15rem;
+        padding: 0 .2rem 0 .5rem;
+        background: var(--draw-tint);
+        color: var(--accent);
+        font-size: .8rem;
+        border-color: transparent;
+    }
+    #groupOptions option { color: var(--fg); background: var(--card-bg); }
+    #drawStatus { margin: .9rem 0 0; font-size: .88rem; font-weight: 600; color: var(--accent); }
+    @container (max-width: 735px) {
+        .draw-zone:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #drawBoard:has(> :last-child:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #drawBoard > :last-child:nth-child(4) { grid-column: 1 / -1; }
+    }
+    @container (max-width: 505px) {
+        #drawBoard, #drawBoard:has(> :last-child:nth-child(4)), .draw-zone:first-child { grid-template-columns: minmax(0, 1fr); }
+        .draw-zone { padding: .55rem; }
+        #groupOptions .draw-team select { height: 2.5rem; }
+        .draw-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: .5rem; }
+        #groupOptions .draw-controls select { padding-inline: .3rem; font-size: .88rem; }
+    }
+    @container (max-width: 300px) {
+        .draw-controls { grid-template-columns: minmax(0, 1fr); }
+    }
+
     .mode-selection-grid {
         display: flex;
         flex-direction: column;
@@ -1253,6 +1575,15 @@
 
     .match-format-card.selected .match-format-check {
         color: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+        .create-tournament-container .form-section { padding: .8rem; }
+        body .create-tournament-container { padding-inline: .25rem; }
+        .create-tournament-container .section-header { flex-wrap: wrap; }
+        .create-tournament-container .mode-card { gap: .6rem; padding: .75rem; }
+        .create-tournament-container .mode-content { min-width: 0; }
+        .create-tournament-container .match-format-selector { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* --- Responsive --- */

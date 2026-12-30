@@ -32,12 +32,12 @@ function fakeElement() {
 
 // Runs the page script and its DOMContentLoaded handler against a document
 // holding only the elements the given render would produce.
-function loadPage(hasTeams, checkedTeams = 0) {
+function loadPage(hasTeams, checkedTeams = 0, cards = [], formats = {}) {
     const script = template.match(
         /<script>\s*\/\/ Team format availability map[\s\S]*?<\/script>/
     )[0]
         .replace(/^<script>|<\/script>$/g, '')
-        .replace('{{ team_formats_json | safe }}', '{}')
+        .replace('{{ team_formats_json | safe }}', JSON.stringify(formats))
         .replace('{{ format_labels | tojson }}', '{"T20": "T20"}');
 
     const elements = {};
@@ -49,6 +49,7 @@ function loadPage(hasTeams, checkedTeams = 0) {
             getElementById: id => elements[id] || null,
             querySelector: () => null,
             querySelectorAll(selector) {
+                if (selector === '.team-select-card') return cards;
                 if (selector.startsWith('input[name="team_ids"]:checked')) {
                     return { length: checkedTeams };
                 }
@@ -61,7 +62,7 @@ function loadPage(hasTeams, checkedTeams = 0) {
     };
     vm.runInNewContext(script, context);
     ready.forEach(fn => fn());
-    return elements;
+    return Object.assign(elements, { filter: context.filterTeamsByFormat });
 }
 
 test('the no-teams render really omits the mode section', () => {
@@ -83,4 +84,21 @@ test('with teams, the mode grid still shows its placeholder and then modes', () 
     const picked = loadPage(true, 4);
     assert.match(picked.modeGrid.innerHTML, /data-mode="round_robin"/);
     assert.match(picked.modeGrid.innerHTML, /data-mode="ipl_style"/);
+});
+
+test('Hundred keeps T20 teams selectable and excludes teams with only List A squads', () => {
+    const cards = ['1', '2'].map(value => {
+        const checkbox = { value };
+        return { style: {}, querySelector: () => checkbox, checkbox };
+    });
+    const page = loadPage(true, 0, cards, { 1: ['T20', 'Hundred'], 2: ['ListA'] });
+    cards[0].checkbox.checked = true;
+    page.filter('Hundred');
+    assert.equal(page.selectedMatchFormat.value, 'Hundred');
+    assert.equal(cards[0].style.display, '');
+    assert.equal(cards[0].checkbox.disabled, false);
+    assert.equal(cards[0].checkbox.checked, true);
+    assert.equal(cards[1].style.display, 'none');
+    assert.equal(cards[1].checkbox.disabled, true);
+    assert.equal(page.noTeamsForFormat.style.display, 'none');
 });
