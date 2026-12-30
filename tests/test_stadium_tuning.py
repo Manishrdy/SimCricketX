@@ -75,7 +75,11 @@ def test_copies_are_private_idempotent_and_capture_user_tuning(app, qa):
     assert other.get('/api/stadiums/' + b['id']).json['name'] == b['name']
     assert qa.post('/api/stadiums/' + a['id'] + '/retire').status_code == 200
     assert other.post('/api/stadiums/' + b['id'] + '/preview', json={}).status_code == 200
-    assert qa.post(path, json={'revision':source_revision}).status_code == 400
+    # Adding a retired ground again restores the owner's edited copy.
+    restored = qa.post(path, json={'revision':source_revision})
+    assert restored.status_code == 200
+    assert restored.json['id'] == a['id'] and restored.json['name'] == 'Changed'
+    assert restored.json['status'] == 'active'
 
 
 def test_private_adoption_preserves_v2_and_retry(app, qa):

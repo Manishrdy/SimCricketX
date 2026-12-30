@@ -5,7 +5,8 @@ from flask_login import login_required, current_user
 from database import db
 from database.models import Stadium, StadiumRevision, StadiumRevisionV3, StadiumAdoption
 from sqlalchemy.exc import IntegrityError
-from services.stadium_tuning import (create_personal, adopt, playable_stadium, capture_baselines, default_settings, validate_settings, official_baselines, propagate_official_revision)
+from services.stadium_tuning import (create_personal, adopt, playable_stadium, capture_baselines, default_settings, validate_settings, official_baselines, propagate_official_revision,
+    reactivate, stadium_usage)
 from services.stadiums import (visible_stadiums, accessible_stadium, stadium_dict,
     current_profile, neutral_profile, validate_profile, BOUNDARIES, temperature_wear_multiplier,
     official_locations, stadium_search_text, stadium_matches)
@@ -46,22 +47,29 @@ def register_stadium_routes(app):
         rows = sorted([stadium_dict(s) for s in visible_stadiums(current_user.id).all()],
                       key=lambda s: s['name'].casefold())
         # Copies keep their source's location, so they can be found by city too.
-        sources = {receipt.stadium_id: receipt.source_stadium_id for receipt in StadiumAdoption.query.join(
-            Stadium, Stadium.id == StadiumAdoption.stadium_id).filter(
-            StadiumAdoption.user_id == current_user.id, Stadium.status == 'active').all()}
-        added = set(sources.values())
+        sources = {receipt.stadium_id: receipt.source_stadium_id for receipt in
+                   StadiumAdoption.query.filter_by(user_id=current_user.id).all()}
+        active_ids = {s['id'] for s in rows}
+        added = {source for copy, source in sources.items() if copy in active_ids}
+        retired = sorted([stadium_dict(s) for s in Stadium.query.filter_by(
+            owner_user_id=current_user.id, kind='custom', status='retired').all()],
+            key=lambda s: s['name'].casefold())
+        restorable = {sources[s['id']] for s in retired if s['id'] in sources} - added
         counts = {kind: sum(s['kind'] == kind for s in rows) for kind in ('official', 'custom')}
         kind = request.args.get('kind', '')
         if kind not in counts:
-            kind = 'custom' if counts['custom'] else 'official'
+            kind = 'custom' if counts['custom'] or retired else 'official'
         filters = {key: request.args.get(key, '').strip() for key in ('q', 'country', 'pitch')}
         if kind == 'custom':
             filters.update(country='', pitch='')
         locations = official_locations()
         rows = [s for s in rows if s['kind'] == kind]
+        for row in retired:
+            row['location'] = locations.get(sources.get(row['id'])) or {}
         groups = {}
         for row in rows:
             row['in_my_stadiums'] = row['id'] in added
+            row['restorable'] = row['id'] in restorable
             row['location'] = locations.get(sources.get(row['id'], row['id'])) or {'country': 'Other grounds', 'city': ''}
             row['search'] = stadium_search_text(row['name'], row['location'])
             # Every row is rendered; the page filters in place. This is the
@@ -73,7 +81,7 @@ def register_stadium_routes(app):
         return render_template('stadiums.html', stadiums=rows, active_kind=kind, filters=filters,
             groups=sorted(groups.items(), key=lambda g: (g[0] == 'Other grounds', g[0])),
             pitches=sorted({s['pitch_defaults']['T20'] for s in rows}),
-            match_count=sum(s['match'] for s in rows), collection_counts=counts)
+            match_count=sum(s['match'] for s in rows), collection_counts=counts, retired=retired)
 
     @app.get('/api/stadiums')
     @login_required
@@ -167,7 +175,8 @@ def register_stadium_routes(app):
                 session['saved_stadium_draft_key'] = draft_key
                 flash('Stadium saved. Existing matches keep their original conditions.', 'success')
                 return redirect(url_for('stadium_detail', stadium_id=row.id))
-            return render_template('stadium_detail.html', stadium=row, profile=profile, editable=editable, saved_draft_key=saved_draft_key, pitch_options={fmt: get_pitch_options(fmt) for fmt in SUPPORTED_FORMATS})
+            usage = stadium_usage(row) if editable and row and row.kind == 'custom' else None
+            return render_template('stadium_detail.html', stadium=row, usage=usage, profile=profile, editable=editable, saved_draft_key=saved_draft_key, pitch_options={fmt: get_pitch_options(fmt) for fmt in SUPPORTED_FORMATS})
         except ValueError as exc:
             db.session.rollback()
             if request.method == 'GET':
@@ -265,6 +274,19 @@ def register_stadium_routes(app):
             return jsonify(ok=True)
         except ValueError as exc:
             return jsonify(error=str(exc)), 404
+
+    @app.post('/stadiums/<stadium_id>/reactivate')
+    @login_required
+    def reactivate_stadium(stadium_id):
+        try:
+            row = reactivate(accessible_stadium(stadium_id, current_user.id, active=False), current_user.id)
+            name = current_profile(row)['name']
+            db.session.commit()
+            flash(f'{name} is back in My stadiums.', 'success')
+        except ValueError as exc:
+            db.session.rollback()
+            flash(str(exc), 'error')
+        return redirect(url_for('stadiums', kind='custom'))
 
     @app.post('/api/stadiums/<stadium_id>/preview')
     @login_required

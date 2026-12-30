@@ -108,17 +108,22 @@ def adopt(stadium, user_id, expected):
     receipt = db.session.get(StadiumAdoption, (user_id, stadium.id, expected))
     if receipt:
         result = db.session.get(Stadium, receipt.stadium_id)
-        if result.status != 'active':
-            raise ValueError('The adopted stadium is retired.')
-        return result
-    if stadium.current_revision != expected:
+        if result.status == 'active':
+            return result
+    elif stadium.current_revision != expected:
         raise ValueError('This stadium changed. Reload before adopting.')
     if stadium.kind == 'official':
-        previous_copy = StadiumAdoption.query.filter_by(user_id=user_id, source_stadium_id=stadium.id).order_by(StadiumAdoption.source_revision.desc()).first()
-        if previous_copy:
-            result = db.session.get(Stadium, previous_copy.stadium_id)
-            if result and result.status == 'active':
-                return result
+        # One copy per ground: hand back the active one, else revive the
+        # latest retired one with the owner's edits intact.
+        copies = [db.session.get(Stadium, r.stadium_id) for r in StadiumAdoption.query.filter_by(
+            user_id=user_id, source_stadium_id=stadium.id).order_by(StadiumAdoption.source_revision.desc()).all()]
+        for copy in copies:
+            if copy and copy.status == 'active':
+                return copy
+        if copies and copies[0]:
+            return reactivate(copies[0], user_id)
+    elif receipt:
+        raise ValueError('The adopted stadium is retired.')
     if stadium.current_profile_version == 3 and stadium.owner_user_id == user_id:
         return stadium
     configs, provenance = capture_baselines(user_id)
@@ -172,29 +177,71 @@ def official_baselines():
     return configs, provenance
 
 
+def sync_official_copy(copy, source, profile):
+    """Append the official profile to a personal copy, unless its owner edited it."""
+    from services.stadiums import validate_profile
+    if copy.kind != 'custom' or copy.current_profile_version != 3:
+        return
+    previous = revision_record(copy)
+    marker = previous.baseline_provenance.get('T20', {})
+    # Older adopted copies had no marker. Only their initial revision is unedited.
+    if marker.get('personal_override', copy.current_revision != 1):
+        return
+    simple = validate_profile({k: v for k, v in profile.items() if k != 'format_settings'})
+    expected = copy.current_revision
+    changed = Stadium.query.filter_by(id=copy.id, current_revision=expected, status='active').update(
+        {'current_revision': expected + 1, 'updated_at': datetime.utcnow()}, synchronize_session=False)
+    if not changed:
+        raise ValueError('A personal stadium changed. Reload before saving.')
+    provenance = deepcopy(previous.baseline_provenance)
+    for fmt in SUPPORTED_FORMATS:
+        provenance[fmt].update(official_source_id=source.id,
+            official_source_revision=source.current_revision, personal_override=False)
+    settings = validate_settings(profile.get('format_settings', previous.format_settings), previous.baseline_configs)
+    db.session.add(StadiumRevisionV3(stadium_id=copy.id, revision=expected + 1, **simple,
+        format_settings=settings, baseline_configs=deepcopy(previous.baseline_configs), baseline_provenance=provenance))
+
+
 def propagate_official_revision(source, profile):
     """Append immutable revisions to unedited personal copies in the same transaction."""
-    from services.stadiums import validate_profile
     ids = {receipt.stadium_id for receipt in StadiumAdoption.query.filter_by(source_stadium_id=source.id).all()}
-    simple = validate_profile({k: v for k, v in profile.items() if k != 'format_settings'})
     for ident in sorted(ids):
         copy = db.session.get(Stadium, ident)
-        if not copy or copy.kind != 'custom' or copy.status != 'active' or copy.current_profile_version != 3:
-            continue
-        previous = revision_record(copy)
-        marker = previous.baseline_provenance.get('T20', {})
-        # Older adopted copies had no marker. Only their initial revision is unedited.
-        if marker.get('personal_override', copy.current_revision != 1):
-            continue
-        expected = copy.current_revision
-        changed = Stadium.query.filter_by(id=ident, current_revision=expected, status='active').update(
-            {'current_revision': expected + 1, 'updated_at': datetime.utcnow()}, synchronize_session=False)
-        if not changed:
-            raise ValueError('A personal stadium changed. Reload before saving.')
-        provenance = deepcopy(previous.baseline_provenance)
-        for fmt in SUPPORTED_FORMATS:
-            provenance[fmt].update(official_source_id=source.id,
-                official_source_revision=source.current_revision, personal_override=False)
-        settings = validate_settings(profile.get('format_settings', previous.format_settings), previous.baseline_configs)
-        db.session.add(StadiumRevisionV3(stadium_id=ident, revision=expected + 1, **simple,
-            format_settings=settings, baseline_configs=deepcopy(previous.baseline_configs), baseline_provenance=provenance))
+        # Retired copies catch up in reactivate().
+        if copy and copy.status == 'active':
+            sync_official_copy(copy, source, profile)
+
+
+def reactivate(stadium, user_id):
+    """Return a retired personal stadium to its owner's collection. Idempotent."""
+    from services.stadiums import current_profile
+    if stadium.kind != 'custom' or stadium.owner_user_id != user_id:
+        raise ValueError('Only your custom stadiums can be reactivated.')
+    if stadium.status == 'active':
+        return stadium
+    stadium.status = 'active'
+    db.session.flush()
+    receipt = StadiumAdoption.query.filter_by(user_id=user_id, stadium_id=stadium.id).filter(
+        StadiumAdoption.source_stadium_id != stadium.id).first()
+    source = db.session.get(Stadium, receipt.source_stadium_id) if receipt else None
+    # An official ground still on v2 has never been edited, so nothing was missed.
+    if source and source.kind == 'official' and source.current_profile_version == 3 and stadium.current_profile_version == 3:
+        seen = revision_record(stadium).baseline_provenance.get('T20', {}).get('official_source_revision', 0)
+        if seen < source.current_revision:
+            sync_official_copy(stadium, source, current_profile(source))
+            db.session.flush()
+            db.session.expire_all()
+    return stadium
+
+
+def stadium_usage(stadium):
+    """Names of the owner's teams and unfinished tournaments that rely on a stadium.
+
+    Tours are left out: they never restrict the choice of venue.
+    """
+    from database.models import Team, Tournament
+    teams = Team.query.filter_by(user_id=stadium.owner_user_id, stadium_id=stadium.id).order_by(Team.name).all()
+    tournaments = Tournament.query.filter(Tournament.user_id == stadium.owner_user_id,
+        Tournament.status != 'Completed', Tournament.tour_id.is_(None)).order_by(Tournament.name).all()
+    return {'teams': [t.name for t in teams],
+            'tournaments': [t.name for t in tournaments if stadium.id in (t.stadium_ids or [])]}

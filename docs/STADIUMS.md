@@ -64,7 +64,8 @@ All stadium routes require login; writes use the application's CSRF protection.
 - `POST /api/stadiums` creates a private stadium from the five profile fields.
 - `PATCH /api/stadiums/<id>` accepts `{revision, profile}`, merges profile fields at the top level and rejects stale saves.
 - `POST /api/stadiums/<id>/preview` accepts only `{match_format}` (default T20) and returns name/revision, selected default pitch, dimensions, speed, temperature and derived wear multiplier. No date/seasonal sampling.
-- `POST /api/stadiums/<id>/retire` retires the owner's custom ground.
+- `POST /api/stadiums/<id>/retire` retires the owner's custom ground. The page first names the teams and unfinished tournaments that use it.
+- `POST /stadiums/<id>/reactivate` restores a retired ground with its settings. Adding the same official ground again does the same. A copy its owner never edited also picks up official updates it missed.
 - `POST /api/team/<id>/stadium` adopts/changes via `{stadium_id}` without rewriting squad or legacy fields.
 
 Ordinary users edit their own private grounds; admins may edit official grounds. Retired stadiums cannot be selected for new teams/matches. Copying an official profile creates a private profile. Home's Stadiums card and Use for new team links retain their existing behavior.

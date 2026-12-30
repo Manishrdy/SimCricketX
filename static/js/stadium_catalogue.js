@@ -106,10 +106,11 @@
             if (collection.dataset.kind === 'custom') return location.reload();
             // Update in place, so the search, open countries and scroll survive.
             button.textContent = '✓ Added';
-            button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^Add (.*) to My stadiums$/, '$1 is in My stadiums'));
+            button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^(?:Add|Reactivate) (.*) (?:to|in) My stadiums$/, '$1 is in My stadiums'));
             const count = $('[data-count="custom"]');
             count.textContent = Number(count.textContent) + 1;
-            $('.grounds-update-status').textContent = 'Stadium added to My stadiums.';
+            $('.grounds-update-status').textContent = label.includes('Reactivate')
+                ? 'Stadium reactivated with your saved settings.' : 'Stadium added to My stadiums.';
         } catch (error) {
             status.classList.remove('sr-only');
             status.textContent = error.message || 'Unable to add stadium. Please try again.';

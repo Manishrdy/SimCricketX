@@ -6,6 +6,7 @@
 {% set filtering = filters.q or filters.country or filters.pitch %}
 <div class="stadium-page stadium-explorer">
 <nav class="stadium-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Stadiums</span></nav>
+{% for message in get_flashed_messages() %}<p class="grounds-flash" role="status">{{ message }}</p>{% endfor %}
 <header class="grounds-header">
   <div><h1>Stadiums</h1><p>Add a ground to My stadiums to use it, or build your own.</p></div>
   <div class="grounds-header-actions"><a class="grounds-team-link" href="{{ url_for('manage_teams') }}">Manage teams <span aria-hidden="true">↗</span></a><a class="button" href="{{ url_for('stadium_detail') }}"><span aria-hidden="true">＋</span> Create stadium</a></div>
@@ -50,7 +51,7 @@
       {% if current_user.is_admin %}<a class="ground-edit-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}#stadium-editor" aria-label="Edit {{ s.name }}">Edit</a>{% endif %}
       <form class="ground-add-form" method="post" action="{{ url_for('add_stadium', stadium_id=s.id) }}" data-adopt-url="{{ url_for('adopt_stadium_api', stadium_id=s.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ s.revision }}">
-        <button class="ground-row-add" type="submit" aria-label="{{ s.name ~ ' is in My stadiums' if s.in_my_stadiums else 'Add ' ~ s.name ~ ' to My stadiums' }}" {% if s.in_my_stadiums %}disabled{% endif %}>{{ '✓ Added' if s.in_my_stadiums else '＋ Add' }}</button>
+        <button class="ground-row-add" type="submit" aria-label="{{ s.name ~ ' is in My stadiums' if s.in_my_stadiums else 'Reactivate ' ~ s.name ~ ' in My stadiums' if s.restorable else 'Add ' ~ s.name ~ ' to My stadiums' }}" {% if s.restorable %}title="You retired this ground. Reactivating brings back your copy with its settings."{% endif %} {% if s.in_my_stadiums %}disabled{% endif %}>{{ '✓ Added' if s.in_my_stadiums else '↺ Reactivate' if s.restorable else '＋ Add' }}</button>
         <p class="ground-add-status sr-only" role="status"></p>
       </form>
     </li>
@@ -84,6 +85,24 @@
   <section class="grounds-empty">{{ ground() }}<h3>Your home ground starts here</h3><p>Add a ground from the official catalogue, or create one with your own surface and boundaries.</p><a class="button" href="{{ url_for('stadiums', kind='official') }}">Browse the catalogue</a></section>
   {% endif %}
   {% if stadiums %}<section class="grounds-empty" data-no-results {% if match_count %}hidden{% endif %}><h3>No grounds match your search</h3><p>Try a different name, city or country, or clear your filters.</p><a class="button grounds-reset-button" href="{{ url_for('stadiums', kind=active_kind) }}">Clear filters</a></section>{% endif %}
+  {% if active_kind == 'custom' and retired %}
+  <details class="grounds-retired" {% if not stadiums %}open{% endif %}>
+    <summary>Retired stadiums <span class="ground-group-count">{{ retired|length }}</span></summary>
+    <p>Hidden from teams, tournaments and matches. Reactivate one to use it again with the settings you left.</p>
+    <ul class="ground-rows">
+    {% for s in retired %}
+    <li class="ground-row">
+      <div class="ground-row-main"><a href="{{ url_for('stadium_detail', stadium_id=s.id) }}">{{ s.name }}</a>{% if s.location.city %}<span>{{ s.location.city }} · {{ s.location.country }}</span>{% endif %}</div>
+      <dl class="ground-row-facts"><div><dt>T20 pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div></dl>
+      <form class="ground-reactivate-form" method="post" action="{{ url_for('reactivate_stadium', stadium_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="ground-row-add" type="submit" aria-label="Reactivate {{ s.name }}">↺ Reactivate</button>
+      </form>
+    </li>
+    {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
   <aside class="grounds-note"><span aria-hidden="true">ⓘ</span><p>Every ground has its own character. Conditions are simulation profiles, not live forecasts. Add an official ground to My stadiums to use it. Admin updates apply until you save your own changes; your custom settings stay private.</p></aside>
 </section>
 </div>

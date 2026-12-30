@@ -174,6 +174,92 @@ def test_stadiums_opens_on_my_stadiums_once_there_are_some(app, qa):
     assert row.select_one('.ground-row-add').has_attr('disabled')
 
 
+def _adopt(client, slug='wankhede', revision=1):
+    source = Stadium.query.filter_by(slug=slug).one()
+    response = client.post(f'/api/stadiums/{source.id}/adopt', json={'revision': revision})
+    assert response.status_code == 200, response.json
+    return source.id, response.json['id']
+
+
+def _official_button(client, name='Wankhede'):
+    row = next(r for r in _catalogue_page(client).select('.ground-row') if name in r.get_text())
+    return row.select_one('.ground-row-add').get_text()
+
+
+def test_retired_stadium_is_listed_and_can_be_reactivated(app, qa):
+    source, ident = _adopt(qa)
+    assert qa.post(f'/api/stadiums/{ident}/retire').status_code == 200
+    page = _catalogue_page(qa, '')
+    assert page.select_one('.grounds-collection')['data-kind'] == 'custom'
+    assert not page.select('.ground-card')
+    form = page.select_one('.grounds-retired form')
+    assert form['action'] == f'/stadiums/{ident}/reactivate'
+    assert _official_button(qa) == '↺ Reactivate'
+    detail = qa.get('/stadiums/' + ident).get_data(as_text=True)
+    assert f'action="/stadiums/{ident}/reactivate"' in detail
+
+    response = qa.post(form['action'])
+    assert response.status_code == 302 and response.location.endswith('/stadiums?kind=custom')
+    page = _catalogue_page(qa, 'kind=custom')
+    assert 'Wankhede Stadium is back' in page.select_one('.grounds-flash').get_text()
+    assert len(page.select('.ground-card')) == 1 and not page.select('.grounds-retired')
+    assert _official_button(qa) == '✓ Added'
+    assert qa.post(form['action']).status_code == 302  # A double click is harmless.
+
+
+def test_only_the_owner_can_reactivate(app, qa):
+    source, ident = _adopt(qa)
+    qa.post(f'/api/stadiums/{ident}/retire')
+    for key in ('user2', 'admin'):
+        client = logged_in_client(app, key)
+        client.post(f'/stadiums/{ident}/reactivate')
+        assert not _catalogue_page(client, 'kind=custom').select('.grounds-retired')
+        db.session.expire_all()
+        assert db.session.get(Stadium, ident).status == 'retired'
+    qa.post(f'/stadiums/{source}/reactivate')
+    assert db.session.get(Stadium, source).kind == 'official'
+
+
+@pytest.mark.parametrize('edited', [False, True])
+def test_reactivated_copy_catches_up_unless_edited(app, qa, edited):
+    source, ident = _adopt(qa)
+    if edited:
+        assert qa.patch(f'/api/stadiums/{ident}', json={'revision': 1,
+            'profile': {'average_temperature_c': 12}}).status_code == 200
+    qa.post(f'/api/stadiums/{ident}/retire')
+    admin = logged_in_client(app, 'admin')
+    assert admin.patch(f'/api/stadiums/{source}', json={'revision': 1,
+        'profile': {'average_temperature_c': 33}}).status_code == 200
+    # Adding the updated ground restores the old copy, never a second one.
+    assert _adopt(qa, revision=2)[1] == ident
+    db.session.expire_all()
+    row = db.session.get(Stadium, ident)
+    assert row.status == 'active'
+    assert current_profile(row)['average_temperature_c'] == (12 if edited else 33)
+    revision = row.current_revision
+    qa.post(f'/api/stadiums/{ident}/retire')
+    qa.post(f'/stadiums/{ident}/reactivate')
+    db.session.expire_all()
+    assert db.session.get(Stadium, ident).current_revision == revision
+
+
+def test_retire_warns_about_teams_and_unfinished_tournaments(app, qa):
+    from database.models import Tournament
+    from services.stadium_tuning import stadium_usage
+    _, ident = _adopt(qa)
+    row = db.session.get(Stadium, ident)
+    assert stadium_usage(row) == {'teams': [], 'tournaments': []}
+    assert 'Still in use' not in qa.get('/stadiums/' + ident).get_data(as_text=True)
+    team = make_team('stadium', ident)
+    db.session.add_all([Tournament(user_id=team.user_id, name=name, status=status, stadium_ids=pool)
+        for name, status, pool in [('Live cup', 'Active', [ident]), ('Old cup', 'Completed', [ident]),
+                                   ('Other cup', 'Active', ['x']), ('Open cup', 'Active', None)]])
+    db.session.commit()
+    assert stadium_usage(row) == {'teams': [team.name], 'tournaments': ['Live cup']}
+    page = qa.get('/stadiums/' + ident).get_data(as_text=True)
+    assert 'Still in use' in page and 'Live cup' in page and 'Old cup' not in page
+
+
 def test_new_team_requires_existing_new_format_stadium(app, qa):
     form = dict(team_name='New team', short_code='NEW', home_ground='Text ground', pitch_preference='Hard')
     assert qa.post('/team/create', data=form).status_code == 400
