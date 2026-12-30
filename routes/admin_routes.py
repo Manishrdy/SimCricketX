@@ -387,7 +387,30 @@ def register_admin_routes(
     @login_required
     @admin_required
     def admin_unverified_users():
-        return render_template('admin/unverified_users.html')
+        """Cleanup console with an at-a-glance backlog overview (same eligibility as the API)."""
+        now = datetime.utcnow()
+        base = DBUser.query.filter(DBUser.email_verified.is_(False), DBUser.is_admin.is_(False),
+                                   DBUser.id != current_user.id)
+        month_ago = now - timedelta(days=30)
+        recent = [created for created, in base.filter(DBUser.created_at.between(month_ago, now))
+                  .with_entities(DBUser.created_at)]
+        daily = [0] * 30  # index 0 = registered within the last 24 hours
+        for created in recent:
+            daily[min(29, max(0, (now - created).days))] += 1
+        oldest = base.with_entities(func.min(DBUser.created_at)).scalar()
+        oldest_days = max(0, (now - oldest).days) if oldest else None
+        stats = {
+            'total': base.count(),
+            'day': daily[0],
+            'week': sum(daily[:7]),
+            'month': len(recent),
+            'stale': base.filter(DBUser.created_at <= month_ago).count(),
+            'oldest_days': oldest_days,
+            'all_window_days': max(365, (oldest_days or 0) + 1),
+            'daily': daily,
+            'peak': max(daily) or 1,
+        }
+        return render_template('admin/unverified_users.html', stats=stats)
 
     @app.route('/admin/api/users/unverified/delete', methods=['POST'])
     @login_required

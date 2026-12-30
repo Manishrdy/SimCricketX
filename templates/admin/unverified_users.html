@@ -1,144 +1,179 @@
 {% extends "admin/layout.html" %}
+{% block title %}Unverified users · Admin{% endblock %}
+{% block extra_css %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_unverified.css', v=1) }}">
+{% endblock %}
+{% block extra_js %}
+{{ super() }}
+<script defer src="{{ url_for('static', filename='js/admin_unverified.js', v=1) }}"></script>
+{% endblock %}
 {% block admin_content %}
-<div class="a-breadcrumb">
-    <a href="{{ url_for('admin_users') }}">Users</a>
-    <span class="sep">/</span>
-    <span class="current">Unverified users</span>
-</div>
-<div class="admin-page-header">
-    <h1 class="admin-page-title">Delete unverified users</h1>
-</div>
-<style>
-#cleanup { margin-bottom:1rem; font-size:.9rem }
+<div class="uv" id="uv"
+     data-api="{{ url_for('admin_delete_unverified_users') }}"
+     data-csrf="{{ csrf_token() }}"
+     data-user-url="{{ url_for('admin_user_detail', user_email='__EMAIL__') }}">
 
-#cleanup p { color:var(--fg-secondary); margin:.75rem 0 }
-#cleanup .cleanup-bar { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem }
-#cleanup .a-form-input { width:auto; max-width:10rem }
-#cleanup [hidden] { display:none }
-#cleanup-list { max-height:35vh; overflow:auto; margin:.5rem 0 }
-#cleanup-list label { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.6rem; padding:.55rem; overflow-wrap:anywhere; cursor:pointer }
-#cleanup-list time { color:var(--fg-secondary); font-size:.85rem }
-@media (max-width:640px) {
-    #cleanup-list label { grid-template-columns:auto minmax(0,1fr); row-gap:.2rem }
-    #cleanup-list time { grid-column:2 }
-}
-#cleanup-list label:hover, #cleanup-list label:has(:checked) { background:var(--bg-hover,rgba(99,102,241,.08)) }
-#cleanup button:disabled { opacity:.55; cursor:default }
-</style>
-<section class="a-card" id="cleanup">
-    <p>Preview accounts created in the selected period whose email is still unverified. Admins are excluded.</p>
-    <form class="cleanup-bar">
-        <label for="cleanup-age">Created in the last</label>
-        <select id="cleanup-age" class="a-form-input">
-            <option value="1">1 day</option>
-            <option value="3">3 days</option>
-            <option value="7" selected>7 days</option>
-            <option value="30">30 days</option>
-            <option value="custom">Custom days</option>
-        </select>
-        <input id="cleanup-days" class="a-form-input" type="number" min="1" step="1"
-               required disabled hidden aria-label="Custom days" placeholder="Days">
-        <button class="a-btn a-btn-secondary">Preview users</button>
-    </form>
-    <p role="status"></p>
-    <div id="cleanup-results" hidden>
-        <label><input type="checkbox" id="cleanup-all"> Select all</label>
-        <div id="cleanup-list"></div>
-        <button type="button" class="a-btn a-btn-danger" disabled>Delete selected</button>
+    <div class="a-breadcrumb">
+        <a href="{{ url_for('admin_users') }}">Users</a>
+        <span class="sep">/</span>
+        <span class="current">Unverified users</span>
     </div>
-</section>
-<script>
-(() => {
-    const panel = document.getElementById('cleanup');
-    const form = panel.querySelector('form');
-    const age = form.querySelector('select');
-    const custom = form.querySelector('input');
-    const status = panel.querySelector('[role=status]');
-    const results = document.getElementById('cleanup-results');
-    const list = document.getElementById('cleanup-list');
-    const all = document.getElementById('cleanup-all');
-    const remove = results.querySelector('button');
 
-    function resetPreview() {
-        results.hidden = true;
-        list.replaceChildren();
-        status.textContent = '';
-        custom.hidden = custom.disabled = age.value !== 'custom';
-    }
-    age.onchange = resetPreview;
-    custom.oninput = resetPreview;
+    {# ── Hero ─────────────────────────────────────────────────────────── #}
+    <header class="uv-hero">
+        <div class="uv-hero-glow" aria-hidden="true"></div>
+        <div class="uv-hero-icon" aria-hidden="true"><i class="fas fa-user-clock"></i></div>
+        <div class="uv-hero-copy">
+            <p class="uv-eyebrow"><i class="fas fa-shield-halved"></i> Account hygiene</p>
+            <h1 class="uv-title">Delete unverified users</h1>
+            <p class="uv-sub">Review sign-ups that never confirmed their email address and remove the ones you no longer
+                need. Administrators and your own account are always excluded.</p>
+        </div>
+        <div class="uv-hero-actions">
+            <a href="{{ url_for('admin_users', filter='unverified') }}" class="a-btn a-btn-secondary">
+                <i class="fas fa-list"></i> Open in user list
+            </a>
+        </div>
+    </header>
 
-    function updateSelection() {
-        const count = list.querySelectorAll(':checked').length;
-        all.checked = count === list.childElementCount;
-        all.indeterminate = count > 0 && !all.checked;
-        remove.disabled = !count;
-        remove.textContent = 'Delete selected (' + count + ')';
-    }
-    all.onchange = () => {
-        for (const box of list.querySelectorAll('input')) box.checked = all.checked;
-        updateSelection();
-    };
-    list.onchange = updateSelection;
+    {# ── KPI strip ────────────────────────────────────────────────────── #}
+    <section class="uv-kpis" aria-label="Unverified accounts overview">
+        <button type="button" class="uv-kpi uv-kpi--accent" data-kpi-mode="within" data-kpi-days="{{ stats.all_window_days }}">
+            <span class="uv-kpi-icon" aria-hidden="true"><i class="fas fa-envelope-open-text"></i></span>
+            <span class="uv-kpi-label">Awaiting verification</span>
+            <strong class="uv-kpi-value" data-countup="{{ stats.total }}">{{ stats.total }}</strong>
+            <span class="uv-kpi-foot">eligible for cleanup <i class="fas fa-arrow-right uv-kpi-go" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="uv-kpi uv-kpi--fresh" data-kpi-mode="within" data-kpi-days="1">
+            <span class="uv-kpi-icon" aria-hidden="true"><i class="fas fa-seedling"></i></span>
+            <span class="uv-kpi-label">Last 24 hours</span>
+            <strong class="uv-kpi-value" data-countup="{{ stats.day }}">{{ stats.day }}</strong>
+            <span class="uv-kpi-foot">may still verify <i class="fas fa-arrow-right uv-kpi-go" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="uv-kpi uv-kpi--pending" data-kpi-mode="within" data-kpi-days="7">
+            <span class="uv-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+            <span class="uv-kpi-label">Last 7 days</span>
+            <strong class="uv-kpi-value" data-countup="{{ stats.week }}">{{ stats.week }}</strong>
+            <span class="uv-kpi-foot">{{ stats.month }} in the last 30 days <i class="fas fa-arrow-right uv-kpi-go" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="uv-kpi uv-kpi--stale" data-kpi-mode="older" data-kpi-days="30">
+            <span class="uv-kpi-icon" aria-hidden="true"><i class="fas fa-ghost"></i></span>
+            <span class="uv-kpi-label">Older than 30 days</span>
+            <strong class="uv-kpi-value" data-countup="{{ stats.stale }}">{{ stats.stale }}</strong>
+            <span class="uv-kpi-foot">
+                {% if stats.oldest_days is not none %}oldest is {{ stats.oldest_days }} {{ 'day' if stats.oldest_days == 1 else 'days' }} old{% else %}nothing stale{% endif %}
+                <i class="fas fa-arrow-right uv-kpi-go" aria-hidden="true"></i>
+            </span>
+        </button>
+    </section>
 
-    async function requestCleanup(emails) {
-        const last_days = Number(age.value === 'custom' ? custom.value : age.value);
-        resetPreview();
-        for (const control of form.elements) control.disabled = true;
-        status.textContent = emails ? 'Deleting selected users…' : 'Checking accounts…';
-        try {
-            const response = await fetch({{ url_for('admin_delete_unverified_users')|tojson }}, {
-                method: 'POST',
-                headers: {'Content-Type':'application/json', 'X-CSRFToken': {{ csrf_token()|tojson }}},
-                body: JSON.stringify(emails ? {last_days, emails, confirm:true} : {last_days})
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error);
-            if (emails) {
-                const remaining = emails.length - data.count - data.failed.length;
-                window.alert('Deleted ' + data.count + ' of ' + emails.length + ' selected accounts.' +
-                    (remaining ? '\nSkipped ' + remaining + ' ineligible or unavailable accounts.' : '') +
-                    (data.failed.length ? '\nFailed to delete ' + data.failed.join(', ') : ''));
-                location.reload();
-                return;
-            }
-            for (const {email, created_at, days_since_registration: days} of data.users) {
-                const label = document.createElement('label');
-                const box = document.createElement('input');
-                box.type = 'checkbox';
-                box.value = email;
-                const address = document.createElement('span');
-                address.textContent = email;
-                const joined = document.createElement('time');
-                joined.dateTime = created_at;
-                joined.title = created_at;
-                joined.textContent = `Joined ${created_at.slice(0, 10)} UTC · ${days} ${days === 1 ? 'day' : 'days'} ago`;
-                label.append(box, address, joined);
-                list.append(label);
-            }
-            status.textContent = data.count ? 'Matching users (' + data.count + ') · Oldest first' : 'No matching users.';
-            results.hidden = !data.count;
-            updateSelection();
-        } catch {
-            status.textContent = emails ? 'Deletion could not be confirmed. Preview again to check which accounts remain.'
-                                        : 'Could not load users. Check your session and try again.';
-        } finally {
-            for (const control of form.elements) control.disabled = false;
-            custom.disabled = custom.hidden;
-        }
-    }
-    form.onsubmit = event => {
-        event.preventDefault();
-        requestCleanup();
-    };
-    remove.onclick = () => {
-        const emails = Array.from(list.querySelectorAll(':checked'), box => box.value);
-        if (!emails.length) return;
-        const target = emails.length === 1 ? emails[0] : emails.length + ' selected users';
-        if (window.confirm('Permanently delete ' + target + ' and their account data? This cannot be undone.')) {
-            requestCleanup(emails);
-        }
-    };
-})();
-</script>
+    {# ── 30-day trend ─────────────────────────────────────────────────── #}
+    <section class="uv-panel uv-trend" aria-labelledby="uv-trend-title">
+        <div class="uv-panel-head">
+            <div>
+                <h2 id="uv-trend-title" class="uv-panel-title">Unverified sign-ups · last 30 days</h2>
+                <p class="uv-panel-sub">Select a bar to preview everyone registered since that day.</p>
+            </div>
+            <div class="uv-legend" aria-hidden="true">
+                <span><i class="dot dot--fresh"></i>Fresh</span>
+                <span><i class="dot dot--pending"></i>Pending</span>
+            </div>
+        </div>
+        <div class="uv-bars" role="list">
+            {% for i in range(29, -1, -1) %}
+            {% set n = stats.daily[i] %}
+            <button type="button" role="listitem" class="uv-bar {{ 'is-fresh' if i < 2 else 'is-pending' }}{{ ' is-empty' if not n }}"
+                    data-days="{{ i + 1 }}" style="--h: {{ (n / stats.peak * 100)|round(1) }}%"
+                    aria-label="{{ n }} unverified {{ 'sign-up' if n == 1 else 'sign-ups' }} {{ 'in the last 24 hours' if i == 0 else i ~ (' day' if i == 1 else ' days') ~ ' ago' }}">
+                <span class="uv-bar-fill"></span>
+                <span class="uv-bar-tip">{{ n }} · {{ 'today' if i == 0 else i ~ 'd ago' }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        <div class="uv-axis" aria-hidden="true"><span>30 days ago</span><span>15 days</span><span>Today</span></div>
+    </section>
+
+    {# ── Cleanup console ──────────────────────────────────────────────── #}
+    <section class="uv-panel uv-console" aria-labelledby="uv-console-title">
+        <div class="uv-panel-head">
+            <div>
+                <h2 id="uv-console-title" class="uv-panel-title">Cleanup console</h2>
+                <p class="uv-panel-sub">Pick a registration window. The preview updates automatically and never deletes anything.</p>
+            </div>
+        </div>
+
+        <form class="uv-filters" id="uv-form" novalidate>
+            <div class="uv-seg" role="radiogroup" aria-label="Registration window type">
+                <label><input type="radio" name="mode" value="within" checked><span><i class="fas fa-arrow-down-short-wide"></i> Registered within</span></label>
+                <label><input type="radio" name="mode" value="older"><span><i class="fas fa-clock-rotate-left"></i> Older than</span></label>
+            </div>
+            <div class="uv-chips" role="radiogroup" aria-label="Number of days">
+                {% for d, label in [(1,'24h'),(3,'3 days'),(7,'7 days'),(30,'30 days'),(90,'90 days'),(365,'1 year')] %}
+                <label class="uv-chip"><input type="radio" name="days" value="{{ d }}" {{ 'checked' if d == 7 }}><span>{{ label }}</span></label>
+                {% endfor %}
+                <label class="uv-chip"><input type="radio" name="days" value="custom"><span><i class="fas fa-sliders"></i> Custom</span></label>
+                <span class="uv-custom" hidden>
+                    <input id="uv-custom-days" type="number" min="1" step="1" inputmode="numeric" placeholder="Days" aria-label="Custom number of days">
+                    <span>days</span>
+                </span>
+            </div>
+            <button type="submit" class="a-btn a-btn-secondary uv-refresh" title="Refresh preview">
+                <i class="fas fa-rotate"></i><span>Refresh</span>
+            </button>
+        </form>
+
+        <div class="uv-summary">
+            <p class="uv-status" role="status" aria-live="polite"></p>
+            <div class="uv-domains" aria-label="Top email domains"></div>
+        </div>
+
+        <div class="uv-toolbar" hidden>
+            <label class="uv-check-all">
+                <input type="checkbox" id="uv-all">
+                <span class="uv-box" aria-hidden="true"></span>
+                <span>Select all<span class="uv-visible-hint"></span></span>
+            </label>
+            <div class="uv-search">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="uv-search" placeholder="Filter by email or domain" aria-label="Filter matching users">
+                <kbd>/</kbd>
+            </div>
+            <button type="button" class="a-btn a-btn-ghost uv-sort" aria-label="Toggle sort order">
+                <i class="fas fa-arrow-up-wide-short"></i><span>Oldest first</span>
+            </button>
+        </div>
+
+        <div class="uv-list" id="uv-list" aria-label="Matching users"></div>
+    </section>
+
+    {# ── Floating selection bar ───────────────────────────────────────── #}
+    <div class="uv-bulkbar" role="region" aria-label="Selection actions" hidden>
+        <span class="uv-bulk-count"><strong>0</strong> selected</span>
+        <span class="uv-bulk-hint">Shift-click to select a range</span>
+        <button type="button" class="uv-bulk-clear">Clear</button>
+        <button type="button" class="a-btn a-btn-danger uv-bulk-delete"><i class="fas fa-trash-can"></i> Delete selected</button>
+    </div>
+
+    {# ── Confirm dialog ───────────────────────────────────────────────── #}
+    <dialog class="uv-modal" id="uv-modal" aria-labelledby="uv-modal-title">
+        <form method="dialog" class="uv-modal-card">
+            <div class="uv-modal-icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></div>
+            <h2 id="uv-modal-title" class="uv-modal-title"></h2>
+            <p class="uv-modal-text">These accounts and all of their data will be permanently removed. This cannot be undone.
+                Anyone who verifies before you confirm is skipped automatically.</p>
+            <ul class="uv-modal-list"></ul>
+            <label class="uv-modal-typed" hidden>
+                <span>Type <strong>DELETE</strong> to confirm</span>
+                <input type="text" autocomplete="off" spellcheck="false" aria-label="Type DELETE to confirm">
+            </label>
+            <div class="uv-modal-actions">
+                <button value="cancel" class="a-btn a-btn-secondary">Cancel</button>
+                <button value="confirm" class="a-btn a-btn-danger uv-modal-confirm"><i class="fas fa-trash-can"></i> <span>Delete</span></button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="uv-toast" role="status" aria-live="polite" hidden></div>
+</div>
 {% endblock %}

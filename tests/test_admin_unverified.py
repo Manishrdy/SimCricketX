@@ -68,3 +68,35 @@ def test_last_year_preview_and_deletion(app):
     db.session.commit()
     result = client.post(URL, json=dict(last_days=365, emails=emails, confirm=True))
     assert result.json['deleted'] == emails[1:2]
+
+
+def test_unverified_console_overview_stats(app):
+    seed(app)
+    admin = db.session.get(User, ACCOUNTS['admin']['email'])
+    admin.email_verified = False  # excluded from stats and cleanup because is_admin=True
+    ages = [('user1', 0), ('user2', 5), ('user3', 45), ('newbie', -1)]
+    for key, days in ages:
+        u = db.session.get(User, ACCOUNTS[key]['email'])
+        u.email_verified = False
+        u.created_at = datetime.utcnow() - timedelta(days=days)
+    db.session.commit()
+
+    client = logged_in_client(app, 'admin')
+    page = client.get('/admin/users/unverified')
+    assert page.status_code == 200
+    body = page.get_data(as_text=True)
+    # 4 non-admin unverified users total (1 today, 2 in 7d, 1 older than 30d; future timestamp excluded from rolling 30d)
+    assert 'data-countup="4">4<' in body
+    assert 'data-countup="1">1<' in body
+    assert 'data-countup="2">2<' in body
+    assert 'oldest is 45 days old' in body
+    assert 'css/admin_unverified.css' in body
+    assert 'js/admin_unverified.js' in body
+
+    # Empty state when all non-admin users are verified
+    for key, _ in ages:
+        db.session.get(User, ACCOUNTS[key]['email']).email_verified = True
+    db.session.commit()
+    empty_body = client.get('/admin/users/unverified').get_data(as_text=True)
+    assert 'nothing stale' in empty_body
+    assert 'data-countup="0">0<' in empty_body
