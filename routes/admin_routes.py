@@ -1442,6 +1442,9 @@ def register_admin_routes(
             match_count = DBMatch.query.filter_by(user_id=user_email).delete()
             # Delete tournaments (cascades fixtures/teams/stats)
             tourn_count = Tournament.query.filter_by(user_id=user_email).delete()
+            # Their text grounds go with them; every tournament is gone already.
+            from database.models import Stadium
+            Stadium.query.filter_by(owner_user_id=user_email, kind='legacy').update({'status': 'retired'})
             # Delete teams (cascades players)
             team_count = DBTeam.query.filter_by(user_id=user_email).delete()
             db.session.commit()
@@ -1502,6 +1505,8 @@ def register_admin_routes(
         # Defensive cleanup for legacy data that may not be profile-linked.
         db.session.query(DBPlayer).filter_by(team_id=team.id).delete(synchronize_session=False)
         db.session.query(DBTeamProfile).filter_by(team_id=team.id).delete(synchronize_session=False)
+        from services.legacy_grounds import retire_team_ground
+        retire_team_ground(team)
         db.session.delete(team)
         db.session.commit()
         log_admin_action(current_user.id, 'delete_team', f'{name} (id={team_id})', f'Owner: {owner}', get_client_ip())
@@ -1833,7 +1838,7 @@ def register_admin_routes(
             'player_totals': list(zip([label for label, _ in career_fields], career_values)),
             'teams_count': len(teams),
             'teams': teams[:12],
-            'stadiums_count': Stadium.query.filter_by(owner_user_id=user_id, status='active').count(),
+            'stadiums_count': Stadium.query.filter_by(owner_user_id=user_id, kind='custom', status='active').count(),
             'posts_count': CommunityPost.query.filter_by(author_id=user_id, deleted_at=None).count(),
             'comments_count': CommunityComment.query.filter_by(author_id=user_id, deleted_at=None).count(),
             'recent_matches': DBMatch.query.filter_by(user_id=user_id).order_by(DBMatch.date.desc()).limit(6).all(),

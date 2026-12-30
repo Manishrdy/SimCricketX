@@ -1365,6 +1365,24 @@ def register_team_routes(
                 )
                 return redirect(url_for("manage_teams"))
 
+            # Same rule for its legacy ground, which other teams' tournaments
+            # and tours may be using.
+            from services.legacy_grounds import retire_team_ground, team_ground
+            from services.stadium_tuning import stadium_usage
+            ground = team_ground(team)
+            using = stadium_usage(ground)['tournaments'] if ground else []
+            if using:
+                names = ", ".join(f"'{name}'" for name in using[:3])
+                more = f" and {len(using) - 3} more" if len(using) > 3 else ""
+                flash(
+                    f"Cannot delete '{team.name}' — its ground '{team.home_ground}' is used by "
+                    f"tournament(s) or tour(s): {names}{more}. Please finish or delete those first, "
+                    "then delete the team.",
+                    "danger",
+                )
+                return redirect(url_for("manage_teams"))
+            retire_team_ground(team)
+
             team_name = team.name
             # Defensive cleanup: remove all players/profiles for this team explicitly.
             # This covers legacy rows that may not be profile-linked.

@@ -7,6 +7,7 @@ from database.models import Stadium, StadiumRevision, StadiumRevisionV3, Stadium
 from sqlalchemy.exc import IntegrityError
 from services.stadium_tuning import (create_personal, adopt, playable_stadium, capture_baselines, default_settings, validate_settings, official_baselines, propagate_official_revision,
     reactivate, stadium_usage)
+from services.legacy_grounds import edit_ground, ground_label, ground_team, pitch_choices
 from services.stadiums import (visible_stadiums, accessible_stadium, stadium_dict,
     current_profile, neutral_profile, validate_profile, BOUNDARIES, temperature_wear_multiplier,
     official_locations, stadium_search_text, stadium_matches)
@@ -25,13 +26,21 @@ def register_stadium_routes(app):
         def choices(existing_id=None, include_legacy=False):
             if not current_user.is_authenticated:
                 return []
-            return sorted([stadium_dict(s) for s in visible_stadiums(current_user.id).all()
+            rows = sorted([stadium_dict(s) for s in visible_stadiums(current_user.id).all()
                 if include_legacy or (s.kind == 'custom' and s.current_profile_version == 3) or s.id == existing_id], key=lambda s: s['name'])
+            for row in rows:
+                row['label'] = ground_label(row)
+            return rows
+        def legacy_grounds():
+            if not current_user.is_authenticated:
+                return []
+            return sorted([stadium_dict(s) for s in visible_stadiums(current_user.id).filter_by(kind='legacy').all()],
+                          key=lambda s: (s['name'].casefold(), s['team_name'].casefold()))
         from engine.stadium_tuning import phase_ranges
         from engine.format_config import get_any_format
         ranges = {fmt: phase_ranges(get_any_format(fmt)) for fmt in SUPPORTED_FORMATS}
         ranges['ListA40'] = phase_ranges(get_any_format('ListA', scheduled_overs=40))
-        return {'stadium_choices': choices, 'stadium_phase_ranges': ranges, 'stadium_tuning_formats': SUPPORTED_FORMATS}
+        return {'stadium_choices': choices, 'legacy_grounds': legacy_grounds, 'stadium_phase_ranges': ranges, 'stadium_tuning_formats': SUPPORTED_FORMATS}
 
     def catalogue():
         rows = [stadium_dict(s) for s in visible_stadiums(current_user.id).all()]
@@ -55,12 +64,12 @@ def register_stadium_routes(app):
             owner_user_id=current_user.id, kind='custom', status='retired').all()],
             key=lambda s: s['name'].casefold())
         restorable = {sources[s['id']] for s in retired if s['id'] in sources} - added
-        counts = {kind: sum(s['kind'] == kind for s in rows) for kind in ('official', 'custom')}
+        counts = {kind: sum(s['kind'] == kind for s in rows) for kind in ('official', 'custom', 'legacy')}
         kind = request.args.get('kind', '')
         if kind not in counts:
             kind = 'custom' if counts['custom'] or retired else 'official'
         filters = {key: request.args.get(key, '').strip() for key in ('q', 'country', 'pitch')}
-        if kind == 'custom':
+        if kind != 'official':
             filters.update(country='', pitch='')
         locations = official_locations()
         rows = [s for s in rows if s['kind'] == kind]
@@ -71,7 +80,8 @@ def register_stadium_routes(app):
             row['in_my_stadiums'] = row['id'] in added
             row['restorable'] = row['id'] in restorable
             row['location'] = locations.get(sources.get(row['id'], row['id'])) or {'country': 'Other grounds', 'city': ''}
-            row['search'] = stadium_search_text(row['name'], row['location'])
+            row['search'] = stadium_search_text(' '.join((row['name'], row.get('team_name', ''))),
+                                                row['location'] if row['kind'] != 'legacy' else None)
             # Every row is rendered; the page filters in place. This is the
             # same filter for the first paint and for visitors without JS.
             row['match'] = (stadium_matches(row['search'], filters['q'])
@@ -128,6 +138,8 @@ def register_stadium_routes(app):
     def stadium_detail(stadium_id=None):
         try:
             row = accessible_stadium(stadium_id, current_user.id, active=False) if stadium_id else None
+            if row and row.kind == 'legacy':
+                return legacy_ground_page(row)
             profile = current_profile(row) if row else {**neutral_profile(), 'format_settings': default_settings(capture_baselines(current_user.id)[0])}
             if request.args.get('copy') and not row:
                 profile = current_profile(accessible_stadium(request.args['copy'], current_user.id))
@@ -184,6 +196,24 @@ def register_stadium_routes(app):
             return render_template('stadium_detail.html', stadium=locals().get('row'),
                 profile=locals().get('safe_profile', neutral_profile()), editable=locals().get('editable', False), error=str(exc),
                 pitch_options={fmt: get_pitch_options(fmt) for fmt in SUPPORTED_FORMATS}), 400
+
+    def legacy_ground_page(row):
+        error, name, pitch = None, None, None
+        if request.method == 'POST':
+            name, pitch = request.form.get('name', ''), request.form.get('pitch', '')
+            try:
+                edit_ground(row, int(request.form.get('revision', 0)), name, pitch)
+                db.session.commit()
+                flash('Ground saved. It applies wherever this ground is used; matches already created keep their conditions.', 'success')
+                return redirect(url_for('stadium_detail', stadium_id=row.id))
+            except ValueError as exc:
+                db.session.rollback()
+                error = str(exc)
+        profile = current_profile(row)
+        return render_template('stadium_legacy.html', stadium=row, profile=profile, team=ground_team(row),
+            tournaments=stadium_usage(row)['tournaments'], pitches=pitch_choices(), error=error,
+            name=profile['name'] if name is None else name,
+            pitch=pitch or profile['pitch_defaults']['T20']), 400 if error else 200
 
     def update_revision(row, expected, profile):
         allowed = ((row.kind == 'custom' and row.owner_user_id == current_user.id)
@@ -269,6 +299,9 @@ def register_stadium_routes(app):
             row = accessible_stadium(stadium_id, current_user.id, active=False)
             if row.kind != 'custom' or row.owner_user_id != current_user.id:
                 return jsonify(error='Only your custom stadiums can be retired.'), 403
+            using = stadium_usage(row)['tournaments']
+            if using:
+                return jsonify(error=f"This stadium is used by {', '.join(using)}. Finish or delete those first, then retire it."), 409
             row.status = 'retired'
             db.session.commit()
             return jsonify(ok=True)

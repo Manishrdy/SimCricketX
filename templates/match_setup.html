@@ -1192,7 +1192,7 @@
                         <input type="text" id="venue-display" readonly class="ms-setting-control ms-readonly">
                         <select id="stadium-select" class="ms-setting-control" aria-label="Stadium">
                           <option value="" {% if venue_pool is not none %}disabled hidden{% endif %}>{% if venue_pool is not none %}Select tournament stadium{% else %}Use home ground{% endif %}</option>
-                          {% for s in setup_stadiums %}<option value="{{ s.id }}" data-name="{{ s.name }}">{{ s.name }}</option>{% endfor %}
+                          {% for s in setup_stadiums %}<option value="{{ s.id }}" data-name="{{ s.name }}">{{ s.label }}</option>{% endfor %}
                         </select>
                     </div>
                     <div id="stadium-conditions" hidden>
@@ -1917,7 +1917,11 @@
         const select = document.getElementById('stadium-select');
         for (const option of select.options) {
             const record = STADIUM_DATA.find(s => s.id === option.value);
-            option.hidden = Boolean(record && record.schema_version !== 3 && record.id !== STADIUM_FIXTURE_ID && record.id !== home.stadium_id);
+            const kept = record && (record.id === STADIUM_FIXTURE_ID || record.id === home.stadium_id);
+            // "Use home ground" already covers the home team's own legacy ground.
+            const isHomeGround = record?.kind === 'legacy' && TOURNAMENT_STADIUM_POOL === null
+                && home.venue_mode === 'legacy' && record.team_id === home.id;
+            option.hidden = Boolean(record && !kept && (record.kind === 'legacy' ? isHomeGround : record.schema_version !== 3));
             option.disabled = option.hidden;
         }
         const previousVenue = STADIUM_DATA.find(s => s.id === STADIUM_FIXTURE_ID);
@@ -1938,6 +1942,10 @@
         const stadium = STADIUM_DATA.find(s => s.id === document.getElementById('stadium-select').value);
         if (!stadium) return;
         const fmt = document.getElementById('match-format-value')?.value || 'T20';
+        if (stadium.kind === 'legacy') {
+            document.getElementById('stadium-preview').textContent = `Legacy ground${stadium.team_name ? ` of ${stadium.team_name}` : ''}. Default pitch: ${stadium.pitch_defaults[fmt]}. Plays with the original match conditions.`;
+            return;
+        }
         const d = stadium.dimensions_m;
         document.getElementById('stadium-preview').textContent = `Default pitch: ${stadium.pitch_defaults[fmt]}. Boundaries: ${d.straight_a}/${d.straight_b} m straight, ${d.square_a}/${d.square_b} m square. Outfield ${stadium.outfield_speed}×; average ${stadium.average_temperature_c}°C (controls pitch wear).`;
         if (stadium.schema_version === 3) {

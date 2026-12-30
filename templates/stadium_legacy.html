@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}{{ profile.name }} · Legacy ground · SimCricketX{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/stadiums.css') }}">{% endblock %}
+{% block content %}
+<div class="stadium-page stadium-explorer legacy-ground">
+<nav class="stadium-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Dashboard</a><span aria-hidden="true">/</span><a href="{{ url_for('stadiums', kind='legacy') }}">Legacy grounds</a><span aria-hidden="true">/</span><span aria-current="page">{{ profile.name }}</span></nav>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% for message in get_flashed_messages() %}<p class="grounds-flash" role="status">{{ message }}</p>{% endfor %}
+<header class="grounds-header"><div><h1>{{ profile.name }}</h1><p>{% if team and team.venue_mode == 'legacy' %}Home ground of {{ team.name }}{% elif team %}Original ground of {{ team.name }}, which now plays at a stadium{% else %}Legacy ground{% endif %} · {{ profile.pitch_defaults.T20 }} pitch</p></div></header>
+{% if tournaments %}<p class="grounds-flash">In use by {{ tournaments|join(', ') }}. Changes apply to their matches that have not been created yet.</p>{% endif %}
+{% if stadium.status == 'active' %}
+<form method="post" class="legacy-ground-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ stadium.current_revision }}">
+  <label>Ground name<input name="name" required maxlength="100" value="{{ name }}"></label>
+  <label>Pitch<select name="pitch" required>{% for option in pitches %}<option {% if option == pitch %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+  <button type="submit">Save ground</button>
+</form>
+{% else %}<p class="grounds-flash">This ground belonged to a deleted team and can no longer be used.</p>{% endif %}
+<aside class="grounds-note"><span aria-hidden="true">ⓘ</span><p>Changes apply everywhere this ground is used: its team, tournaments and tours. Matches already created keep their conditions. Legacy grounds have a name and pitch only, and play exactly as they always have.</p></aside>
+</div>
+{% endblock %}

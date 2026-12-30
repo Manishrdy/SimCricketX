@@ -13,14 +13,14 @@
 </header>
 <section id="ground-collection" class="grounds-collection" aria-label="Stadium collection" data-kind="{{ active_kind }}">
   <nav class="grounds-tabs" aria-label="Stadium collections">
-  {% for kind, label in [('custom', 'My stadiums'), ('official', 'Official catalogue')] %}
+  {% for kind, label in [('custom', 'My stadiums'), ('official', 'Official catalogue'), ('legacy', 'Legacy grounds')] if kind != 'legacy' or collection_counts.legacy or active_kind == 'legacy' %}
   <a href="{{ url_for('stadiums', kind=kind) }}" class="{{ 'is-active' if active_kind == kind else '' }}" {% if active_kind == kind %}aria-current="page"{% endif %}>{{ label }} <span data-count="{{ kind }}">{{ collection_counts[kind] }}</span></a>
   {% endfor %}
   </nav>
   {% if stadiums %}
   <form class="grounds-search" method="get" role="search">
     <input type="hidden" name="kind" value="{{ active_kind }}">
-    <div class="grounds-search-field"><label class="sr-only" for="ground-query">Search stadiums by name, city or country</label><span aria-hidden="true">⌕</span><input id="ground-query" name="q" value="{{ filters.q }}" placeholder="Search name, city or country" type="search" autocomplete="off"></div>
+    <div class="grounds-search-field"><label class="sr-only" for="ground-query">{{ 'Search grounds by name or team' if active_kind == 'legacy' else 'Search stadiums by name, city or country' }}</label><span aria-hidden="true">⌕</span><input id="ground-query" name="q" value="{{ filters.q }}" placeholder="{{ 'Search ground or team' if active_kind == 'legacy' else 'Search name, city or country' }}" type="search" autocomplete="off"></div>
     {% if active_kind == 'official' %}
     <label class="sr-only" for="ground-country">Country</label>
     <select id="ground-country" name="country"><option value="">All countries</option>{% for country, _ in groups %}<option {% if filters.country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}</select>
@@ -61,6 +61,19 @@
   {% endfor %}
   </div>
   <ul class="ground-rows ground-flat" hidden></ul>
+  {% elif active_kind == 'legacy' %}
+  {% if stadiums %}
+  <p class="legacy-intro">The original grounds of your older teams. Edit the name or pitch here, and use them in tournaments, tours and matches. New teams need a stadium from My stadiums.</p>
+  <ul class="ground-rows ground-list">
+  {% for s in stadiums %}
+  <li class="ground-row" data-ground data-search="{{ s.search }}" {% if not s.match %}hidden{% endif %}>
+    <div class="ground-row-main"><a href="{{ url_for('stadium_detail', stadium_id=s.id) }}">{{ s.name }}</a><span>{{ s.team_name or 'Team deleted' }}</span></div>
+    <dl class="ground-row-facts"><div><dt>Pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div></dl>
+    <a class="ground-row-edit" href="{{ url_for('stadium_detail', stadium_id=s.id) }}" aria-label="Edit {{ s.name }}, {{ s.team_name }}">Edit</a>
+  </li>
+  {% endfor %}
+  </ul>
+  {% else %}<section class="grounds-empty"><h3>No legacy grounds</h3><p>Only teams created before stadiums were introduced have one.</p></section>{% endif %}
   {% elif stadiums %}
   <div class="grounds-grid">
   {% for s in stadiums %}

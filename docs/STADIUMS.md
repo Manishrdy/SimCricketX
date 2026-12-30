@@ -16,6 +16,16 @@ Startup inserts missing official IDs derived from permanent slugs. Keep slugs st
 
 `config/stadium_locations.json` holds each official ground's country, city and optional search aliases, keyed by catalogue slug. It is for browsing only and never affects matches. **Add an entry here whenever you add a ground**; a test enforces it. It is a separate file because `scripts/append_official_stadiums.py` pins a hash of the catalogue. Countries follow cricket boards, so West Indies and England & Wales are single groups.
 
+### Legacy grounds
+
+Teams created before stadiums keep `venue_mode='legacy'` and a text ground. `migrations/add_legacy_grounds.py` gives each one a `stadiums` row of kind `legacy`, with the slug `legacy-team-<team id>`. It adds rows only, never changes teams, and is safe to rerun. `services/legacy_grounds.py` owns all of this.
+
+- They appear in their own tab on `/stadiums`, where only the name and pitch can be edited. Saving also updates the team's text fields. Match setup and Edit team cannot change them.
+- Tournament pools, tours and match setup accept them. New teams, clones and home-stadium changes do not.
+- Matches there use the original (`legacy`) conditions, not stadium modifiers. `matches.stadium_id` records the ground.
+- Pickers label them as name · Legacy · team · pitch, because names often match official stadiums.
+- A team cannot be deleted while an unfinished tournament or tour uses its ground. Otherwise the ground is retired with the team. Personal stadiums cannot be retired while an unfinished tournament or tour uses them.
+
 ## Simple profiles
 
 Stadiums have five editable inputs: name, one default pitch per format, outfield speed, four fixed boundary distances, and average temperature. Numerical starter values are **simulation presets**, not measured historical datasets or calibrated statistical fits.
@@ -64,7 +74,7 @@ All stadium routes require login; writes use the application's CSRF protection.
 - `POST /api/stadiums` creates a private stadium from the five profile fields.
 - `PATCH /api/stadiums/<id>` accepts `{revision, profile}`, merges profile fields at the top level and rejects stale saves.
 - `POST /api/stadiums/<id>/preview` accepts only `{match_format}` (default T20) and returns name/revision, selected default pitch, dimensions, speed, temperature and derived wear multiplier. No date/seasonal sampling.
-- `POST /api/stadiums/<id>/retire` retires the owner's custom ground. The page first names the teams and unfinished tournaments that use it.
+- `POST /api/stadiums/<id>/retire` retires the owner's custom ground. It returns 409 while an unfinished tournament or tour uses the stadium. The page names those and any teams that call it home.
 - `POST /stadiums/<id>/reactivate` restores a retired ground with its settings. Adding the same official ground again does the same. A copy its owner never edited also picks up official updates it missed.
 - `POST /api/team/<id>/stadium` adopts/changes via `{stadium_id}` without rewriting squad or legacy fields.
 

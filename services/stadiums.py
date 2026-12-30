@@ -95,8 +95,13 @@ def current_profile(stadium):
 
 
 def stadium_dict(stadium):
-    return {'id': stadium.id, 'kind': stadium.kind, 'status': stadium.status,
-            'revision': stadium.current_revision, 'schema_version': stadium.current_profile_version, **current_profile(stadium)}
+    result = {'id': stadium.id, 'kind': stadium.kind, 'status': stadium.status,
+              'revision': stadium.current_revision, 'schema_version': stadium.current_profile_version, **current_profile(stadium)}
+    if stadium.kind == 'legacy':
+        from services.legacy_grounds import ground_team
+        team = ground_team(stadium)
+        result.update(team_id=team.id if team else None, team_name=team.name if team else '')
+    return result
 
 
 def create_custom(user_id, profile):

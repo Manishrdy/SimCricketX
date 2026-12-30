@@ -256,7 +256,7 @@ class TournamentEngine:
             if not 1 <= len(stadium_ids) <= 15:
                 raise ValueError("Select between 1 and 15 stadiums for the tournament.")
             for stadium_id in stadium_ids:
-                playable_stadium(stadium_id, user_id)
+                playable_stadium(stadium_id, user_id, allow_legacy=True)
 
         try:
             # 1. Create Tournament Record

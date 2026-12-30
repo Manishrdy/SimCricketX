@@ -543,6 +543,7 @@ def register_match_routes(
             })
             # Resolve the venue on the server. A client cannot downgrade a
             # linked team or inject a ready-made engine snapshot.
+            from database.models import Stadium
             from services.stadiums import current_profile
             from services.stadium_tuning import playable_stadium, revision_record
             from engine.stadium_conditions import resolve_conditions
@@ -569,6 +570,17 @@ def register_match_routes(
                 selected_stadium = data.get('stadium_id') or home_db.stadium_id
             else:
                 selected_stadium = default_stadium or home_db.stadium_id
+            # A legacy ground supplies a name and pitch, then plays on the
+            # original engine path below, exactly like a legacy home ground.
+            legacy_venue = None
+            if selected_stadium:
+                chosen = db.session.get(Stadium, str(selected_stadium))
+                if chosen is not None and chosen.kind == 'legacy':
+                    try:
+                        legacy_venue = current_profile(playable_stadium(chosen.id, current_user.id, allow_legacy=True))
+                    except ValueError as exc:
+                        return jsonify(error=str(exc)), 400
+                    legacy_venue['id'], selected_stadium = chosen.id, None
             if selected_stadium:
                 if not app.config.get('STADIUM_MATCHES_ENABLED', True):
                     return jsonify(error='New stadium matches are temporarily disabled.'), 503
@@ -600,9 +612,11 @@ def register_match_routes(
                 if 'fc_weather_script' in snapshot:
                     data['fc_weather_script'] = snapshot['fc_weather_script']
             else:
-                data['stadium_id'] = None
+                data['stadium_id'] = legacy_venue['id'] if legacy_venue else None
                 data['conditions_model_version'] = 'legacy'
-                data['stadium'] = home_db.home_ground
+                data['stadium'] = legacy_venue['name'] if legacy_venue else home_db.home_ground
+                if legacy_venue and not data.get('pitch'):
+                    data['pitch'] = legacy_venue['pitch_defaults'][data.get('match_format', 'T20')]
             if selected_stadium:
                 pass  # Both scripts were resolved once with the saved venue seed.
             elif _fmt_cfg.format_family == "multi_day":

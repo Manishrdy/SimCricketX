@@ -217,6 +217,9 @@ MIGRATIONS: List[Tuple[str, Callable]] = [
     ("add_partnership_detail", _loader("migrations.add_partnership_detail")),
     # team_logos table + teams.logo_version (NULL = no logo, else cache-buster).
     ("add_team_logos", _loader("migrations.add_team_logos")),
+    # One stadium record per legacy team ground, so tournaments can use them.
+    # Reads teams through the ORM, so keep it after every teams column.
+    ("add_legacy_grounds", _loader("migrations.add_legacy_grounds")),
 ]
 
 

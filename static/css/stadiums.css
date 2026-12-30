@@ -272,3 +272,20 @@
 .stadium-profile .venue-usage ul { margin: 6px 0 0; padding-left: 18px; }
 @media (max-width: 760px) { .ground-row .ground-reactivate-form { grid-column: 3; grid-row: 1 / span 2; align-self: center; } }
 .stadium-profile .venue-reactivate { margin: 14px 0 22px; }
+.stadium-explorer button:disabled.danger { opacity: .5; cursor: not-allowed; }
+
+/* Legacy grounds. */
+.ground-list { border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); overflow: hidden; }
+.ground-list .ground-row:first-child { border-top: 0; }
+.stadium-explorer .legacy-intro { font-size: .85rem; margin: 0 0 16px; max-width: 760px; }
+.stadium-explorer .ground-row-edit { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; min-height: 40px; border-radius: 7px; background: var(--grounds-soft); color: var(--grounds-ink); font-size: .78rem; font-weight: 600; }
+.legacy-ground .grounds-header { margin-bottom: 22px; }
+.legacy-ground-form { max-width: 480px; padding: 22px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); }
+.legacy-ground-form label { margin-top: 0; }
+.legacy-ground-form input, .legacy-ground-form select { margin-top: 6px; min-height: 44px; }
+.legacy-ground-form button { margin-top: 8px; }
+@media (max-width: 760px) {
+  .stadium-explorer .grounds-tabs { overflow-x: auto; }
+  .stadium-explorer .grounds-tabs a { white-space: nowrap; flex-shrink: 0; }
+  .stadium-explorer .ground-row-edit { grid-column: 3; grid-row: 1 / span 2; align-self: center; min-height: 44px; }
+}

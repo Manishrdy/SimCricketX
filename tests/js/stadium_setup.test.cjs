@@ -86,3 +86,14 @@ test('restricted pool never falls back to an unselected home ground', () => {
     assert.equal(select.value, 'allowed');
     assert.equal(select.options[0].disabled, true);
 });
+test('legacy grounds are selectable, except the home team\'s own, which "Use home ground" covers', () => {
+    const {context, select} = venueSetup(null, [
+        {id:'own', kind:'legacy', schema_version:2, team_id:1}, {id:'other', kind:'legacy', schema_version:2, team_id:2}]);
+    const hidden = id => select.options.find(o => o.value === id).hidden;
+    context.initializeStadium({id:1, stadium_id:null, venue_mode:'legacy', home_ground:'Own'});
+    assert.equal(hidden('own'), true); assert.equal(hidden('other'), false);
+    assert.equal(select.value, '');
+    context.TOURNAMENT_STADIUM_POOL = ['own', 'other'];
+    context.initializeStadium({id:1, stadium_id:null, venue_mode:'legacy', home_ground:'Own'});
+    assert.equal(hidden('own'), false); assert.equal(select.value, 'own');
+});

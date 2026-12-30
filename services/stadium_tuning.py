@@ -102,6 +102,8 @@ def create_personal(user_id, profile, configs=None, provenance=None):
 def adopt(stadium, user_id, expected):
     from services.stadiums import current_profile
     require_enabled()
+    if stadium.kind == 'legacy':
+        raise ValueError('Legacy grounds cannot be adopted.')
     if isinstance(expected, bool) or not isinstance(expected, int) or expected < 1:
         raise ValueError('A valid source revision is required.')
     # Look up the receipt before checking current revision, so retries survive later edits.
@@ -161,9 +163,13 @@ def adopt(stadium, user_id, expected):
     return row
 
 
-def playable_stadium(stadium_id, user_id, existing_id=None):
+def playable_stadium(stadium_id, user_id, existing_id=None, allow_legacy=False):
     from services.stadiums import accessible_stadium
     row = accessible_stadium(stadium_id, user_id)
+    if row.kind == 'legacy':
+        if allow_legacy or row.id == existing_id:
+            return row
+        raise ValueError('Legacy grounds can be used in matches, tournaments and tours, but not as a home stadium.')
     if (row.kind == 'official' or row.current_profile_version != 3) and row.id != existing_id:
         raise ValueError('Add or adopt this stadium in My stadiums before selecting it.')
     return row
@@ -237,11 +243,15 @@ def reactivate(stadium, user_id):
 def stadium_usage(stadium):
     """Names of the owner's teams and unfinished tournaments that rely on a stadium.
 
-    Tours are left out: they never restrict the choice of venue.
+    A tournament relies on every stadium in its pool. A tour has no pool, so it
+    relies on the stadiums its unplayed matches already remember.
     """
-    from database.models import Team, Tournament
+    from database.models import Team, Tournament, TournamentFixture
     teams = Team.query.filter_by(user_id=stadium.owner_user_id, stadium_id=stadium.id).order_by(Team.name).all()
     tournaments = Tournament.query.filter(Tournament.user_id == stadium.owner_user_id,
-        Tournament.status != 'Completed', Tournament.tour_id.is_(None)).order_by(Tournament.name).all()
-    return {'teams': [t.name for t in teams],
-            'tournaments': [t.name for t in tournaments if stadium.id in (t.stadium_ids or [])]}
+        Tournament.status != 'Completed').order_by(Tournament.name).all()
+    pending = {ident for (ident,) in db.session.query(TournamentFixture.tournament_id).filter(
+        TournamentFixture.stadium_id == stadium.id, TournamentFixture.status != 'Completed')}
+    names = [t.tour.name if t.tour_id else t.name for t in tournaments
+             if t.id in pending or stadium.id in (t.stadium_ids or [])]
+    return {'teams': [t.name for t in teams], 'tournaments': list(dict.fromkeys(names))}

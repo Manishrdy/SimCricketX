@@ -187,18 +187,33 @@
                     <span class="venue-sr-only">(opens in a new tab)</span>
                 </a>
             </div>
+            {% set old_grounds = legacy_grounds() %}
             <div class="venue-grid" role="group" aria-labelledby="stadium-heading" aria-describedby="stadium-selection-help">
                 {% for stadium in stadium_choices() %}
                 <label class="venue-card">
                     <input type="checkbox" name="stadium_ids" value="{{ stadium.id }}" onchange="updateStadiumSelection()">
                     <span class="venue-card-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
-                    <span class="venue-card-copy"><span class="venue-card-name">{{ stadium.name }}</span><span class="venue-card-state" aria-hidden="true"></span></span>
+                    <span class="venue-card-copy"><span class="venue-card-name">{{ stadium.name }}</span>{% if old_grounds %}<span class="venue-card-origin">My stadium · {{ stadium.pitch_defaults.T20 }}</span>{% endif %}<span class="venue-card-state" aria-hidden="true"></span></span>
                     <span class="venue-check" aria-hidden="true"><i class="fas fa-check"></i></span>
                 </label>
                 {% else %}
-                <div class="venue-empty"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>Your tournament needs a home.</strong><span>Add or adopt a stadium in My stadiums, then refresh this page to select it.</span></div>
+                <div class="venue-empty"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>{{ 'No stadiums in My stadiums yet.' if old_grounds else 'Your tournament needs a home.' }}</strong><span>Add or adopt a stadium in My stadiums, then refresh this page to select it.</span></div>
                 {% endfor %}
             </div>
+            {% if old_grounds %}
+            <h3 class="venue-group-title" id="legacy-heading">Legacy grounds</h3>
+            <p class="venue-group-help">Original grounds of your older teams. They use a name and pitch only, with the original match conditions.</p>
+            <div class="venue-grid" role="group" aria-labelledby="legacy-heading">
+                {% for ground in old_grounds %}
+                <label class="venue-card">
+                    <input type="checkbox" name="stadium_ids" value="{{ ground.id }}" onchange="updateStadiumSelection()">
+                    <span class="venue-card-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
+                    <span class="venue-card-copy"><span class="venue-card-name">{{ ground.name }}</span><span class="venue-card-origin">Legacy{% if ground.team_name %} · {{ ground.team_name }}{% endif %} · {{ ground.pitch_defaults.T20 }}</span><span class="venue-card-state" aria-hidden="true"></span></span>
+                    <span class="venue-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
             <p class="venue-note"><i class="fas fa-random" aria-hidden="true"></i><span>Fixtures are assigned randomly. You can switch between selected grounds before each match.</span></p>
         </section>
 
@@ -761,6 +776,9 @@
     .venue-card-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: var(--card-bg); color: var(--accent); border: 1px solid var(--card-border); }
     .venue-card-copy { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
     .venue-card-name { font-size: 0.9rem; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+    .venue-card-origin { font-size: 0.75rem; font-weight: 400; color: var(--fg-secondary); overflow-wrap: anywhere; }
+    .venue-group-title { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+    .venue-group-help { font-size: 0.82rem; color: var(--fg-secondary); margin: 0 0 0.85rem; }
     .venue-card-state { font-size: 0.73rem; font-weight: 400; color: var(--fg-secondary); }
     .venue-card-state::after { content: 'Select ground'; }
     .venue-card:has(input:checked) .venue-card-state::after { content: 'Selected for tournament'; color: var(--accent); }
