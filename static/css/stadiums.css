@@ -200,7 +200,7 @@
 .stadium-explorer button.ground-use-link:disabled { cursor: default; opacity: .75; }
 .ground-add-status:not(.sr-only) { font-size: .8rem; margin: 8px 0 0; }
 
-/* Catalogue browser: countries of compact rows. */
+/* Catalogue browser. */
 .stadium-explorer [hidden] { display: none !important; }
 .grounds-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .stadium-explorer .grounds-header h1 { color: var(--text-main, var(--fg)); font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 0 0 6px; }
@@ -211,21 +211,12 @@
 .stadium-explorer .grounds-search select { width: auto; flex: 0 1 auto; }
 .grounds-results { min-height: 32px; }
 .grounds-results > div { display: flex; align-items: center; gap: 18px; }
-.stadium-explorer button.grounds-expand { background: none; border: 0; color: var(--grounds-ink); font-size: .78rem; padding: 8px 0; }
 .stadium-explorer .grounds-reset-button { color: var(--card-bg); }
-.ground-groups, .ground-flat { border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); overflow: hidden; }
-.ground-group + .ground-group { border-top: 1px solid var(--card-border); }
-.stadium-explorer .ground-group > summary { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; font-size: .95rem; font-weight: 600; color: var(--text-main, var(--fg)); list-style: none; }
-.ground-group > summary::-webkit-details-marker { display: none; }
-.ground-group > summary::before { content: ''; width: 7px; height: 7px; border: solid var(--grounds-ink); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
-.ground-group[open] > summary::before { transform: rotate(45deg); }
-.ground-group > summary:hover { background: var(--grounds-soft); }
-.stadium-explorer .ground-group > summary:focus-visible, .stadium-explorer .ground-row :focus-visible { outline-offset: -3px; }
+.stadium-explorer .ground-row :focus-visible { outline-offset: -3px; }
 .ground-group-count { font: .72rem var(--font-mono); color: var(--grounds-muted); }
 .ground-rows { list-style: none; margin: 0; padding: 0; }
 .ground-row { display: flex; align-items: center; gap: 20px; padding: 8px 18px; border-top: 1px solid var(--card-border); }
 .ground-flat .ground-row:first-child { border-top: 0; }
-.ground-group .ground-row { padding-left: 37px; }
 .ground-row-main { flex: 1; min-width: 0; }
 .stadium-explorer .ground-row-main > a { display: block; color: var(--text-main, var(--fg)); font-size: .9rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .stadium-explorer .ground-row-main > a:hover { color: var(--grounds-ink); text-decoration: underline; }
@@ -249,7 +240,7 @@
   .stadium-explorer .grounds-search input, .stadium-explorer .grounds-search select { font-size: 16px; }
   .stadium-explorer .grounds-tabs a { font-size: .85rem; }
   .grounds-tabs a span { font-size: .7rem; }
-  .ground-row, .ground-group .ground-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; padding: 10px 14px; }
+  .ground-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; padding: 10px 14px; }
   .ground-row-main { grid-column: 1; }
   .ground-row-facts { grid-column: 1; grid-row: 2; gap: 12px; }
   .ground-row-facts > div:first-child, .ground-row-facts > div:last-child { width: auto; }
@@ -285,7 +276,76 @@
 .legacy-ground-form input, .legacy-ground-form select { margin-top: 6px; min-height: 44px; }
 .legacy-ground-form button { margin-top: 8px; }
 @media (max-width: 760px) {
-  .stadium-explorer .grounds-tabs { overflow-x: auto; }
+  .stadium-explorer .grounds-tabs { overflow: auto hidden; scrollbar-width: none; }
   .stadium-explorer .grounds-tabs a { white-space: nowrap; flex-shrink: 0; }
   .stadium-explorer .ground-row-edit { grid-column: 3; grid-row: 1 / span 2; align-self: center; min-height: 44px; }
+}
+
+/* Country gallery: outlines from static/images/stadium-maps.svg. */
+.stadium-explorer { --map-land: #cde2d8; --map-land-on: #a9cfbf; --map-edge: #2d7565; --map-pin: #b45309; --map-halo: #fff; --map-stage: #f3f8f5; --map-grid: rgb(22 94 80 / .07); }
+[data-theme="dark"] .stadium-explorer { --map-land: #2c4f45; --map-land-on: #3a6a5c; --map-edge: #7cc4ad; --map-pin: #fbbf5a; --map-halo: #14241f; --map-stage: #1a2b26; --map-grid: rgb(156 221 200 / .06); }
+.country-map { display: block; width: 100%; height: 100%; }
+.map-edge { fill: var(--map-edge); stroke: var(--map-edge); stroke-width: 2.2; stroke-linejoin: round; }
+.map-land { fill: var(--map-land); stroke: var(--map-land); stroke-width: .7; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
+.country-map.is-large .map-edge { stroke-width: 1.5; }
+.country-map.is-large .map-land { stroke-width: .5; }
+.map-pin-dot { fill: var(--map-pin); stroke: var(--map-halo); stroke-width: 1; transform-box: fill-box; transform-origin: center; transition: transform .2s ease-out, opacity .2s; }
+.map-pin-area { fill: transparent; cursor: pointer; }
+.map-pin.is-active .map-pin-dot { transform: scale(1.9); }
+.map-pin.is-off { pointer-events: none; }
+.map-pin.is-off .map-pin-dot { opacity: .25; }
+.country-card-art, .ground-map-stage { background: linear-gradient(var(--map-grid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--map-grid) 1px, transparent 1px) 0 0 / 28px 28px, var(--map-stage); }
+
+.country-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.stadium-explorer .country-card { position: relative; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); color: var(--text-main, var(--fg)); overflow: hidden; transition: transform .2s ease-out, border-color .2s, box-shadow .2s; }
+.country-card-art { display: block; height: 164px; padding: 10px; color: var(--grounds-ink); }
+.country-card-art > svg { width: 100%; height: 100%; }
+.country-card-copy { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px 16px; border-top: 1px solid var(--card-border); }
+.country-card-copy strong { font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+.country-card-copy > span { font-size: .78rem; color: var(--grounds-muted); }
+.country-card-added { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 99px; background: var(--grounds-ink); color: var(--card-bg); font-size: .7rem; font-weight: 600; }
+.stadium-explorer .country-card:hover, .stadium-explorer .country-card:focus-visible { transform: translateY(-3px); border-color: var(--grounds-ink); box-shadow: 0 10px 28px var(--shadow); }
+.country-card:hover .map-land, .country-card:focus-visible .map-land { fill: var(--map-land-on); stroke: var(--map-land-on); }
+.stadium-explorer .country-card:active { transform: scale(.985); }
+
+.ground-group, .ground-flat { border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); overflow: hidden; }
+.ground-group + .ground-group { margin-top: 18px; }
+.ground-group-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; }
+.stadium-explorer .ground-group-head h2 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-main, var(--fg)); outline: none; }
+.stadium-explorer .ground-back { display: none; align-items: center; gap: 7px; min-height: 44px; font-size: .82rem; font-weight: 600; color: var(--grounds-ink); }
+.ground-groups { scroll-margin-top: 92px; }
+.ground-map { display: none; margin: 0; }
+.ground-map figcaption { font-size: .8rem; font-weight: 500; color: var(--grounds-muted); text-align: center; margin-top: 10px; min-height: 1.4em; }
+[data-view="country"] .ground-group { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); overflow: visible; animation: country-in .25s ease-out; }
+[data-view="country"] .ground-group-head { grid-column: 1 / -1; padding: 10px 22px 16px; flex-wrap: wrap; border-bottom: 1px solid var(--card-border); }
+[data-view="country"] .ground-back { display: flex; flex-basis: 100%; justify-self: start; width: fit-content; }
+.stadium-explorer [data-view="country"] h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+[data-view="country"] .ground-group-head .ground-group-count { font-size: .85rem; padding: 3px 10px; border-radius: 99px; background: var(--grounds-soft); color: var(--grounds-ink); }
+[data-view="country"] .ground-map { display: block; position: sticky; top: 90px; align-self: start; padding: 22px; }
+[data-view="country"] .ground-map-stage { border-radius: 12px; aspect-ratio: 6 / 5; padding: 10px; }
+[data-view="country"] .ground-rows { grid-column: 2; border-left: 1px solid var(--card-border); }
+[data-view="country"] .ground-group:not(:has(.ground-map)) .ground-rows { grid-column: 1 / -1; border-left: 0; }
+[data-view="country"] .ground-row:first-child { border-top: 0; }
+[data-view="country"] .ground-row { transition: background .15s; }
+[data-view="country"] .ground-row.is-active { background: var(--grounds-soft); }
+[data-view="country"] .ground-row-facts > div:last-child { width: 104px; }
+[data-view="country"] .ground-row-facts > div:first-child { width: 66px; }
+@keyframes country-in { from { transform: translateY(10px); } }
+@media (max-width: 900px) {
+  [data-view="country"] .ground-group { display: block; }
+  [data-view="country"] .ground-map { position: static; padding: 16px; }
+  [data-view="country"] .ground-map-stage { aspect-ratio: auto; height: 240px; }
+  [data-view="country"] .ground-rows { border-left: 0; border-top: 1px solid var(--card-border); }
+}
+@media (max-width: 760px) {
+  .country-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .country-card-art { height: 118px; padding: 8px; }
+  .country-card-copy { padding: 11px 12px 13px; }
+  .country-card-copy strong { font-size: .92rem; }
+  [data-view="country"] .ground-group-head { padding: 6px 16px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stadium-explorer .country-card, .map-land, .map-pin-dot { transition: none; }
+  .stadium-explorer .country-card:hover, .stadium-explorer .country-card:focus-visible, .stadium-explorer .country-card:active { transform: none; }
+  [data-view="country"] .ground-group { animation: none; }
 }

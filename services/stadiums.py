@@ -140,6 +140,28 @@ def official_locations():
     return {official_id(slug): {**entry, 'slug': slug} for slug, entry in entries.items()}
 
 
+@lru_cache(maxsize=1)
+def _country_maps():
+    path = Path(__file__).resolve().parent.parent / 'config/stadium_maps.json'
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def country_map(country, locations):
+    """Outline ID and one marker per city, or None for a country without a map."""
+    outline = _country_maps().get(country)
+    if not outline:
+        return None
+    left, x_scale, top, y_scale = outline['place']
+    cities = {}
+    for location in locations:
+        if location.get('at'):
+            lat, lon = location['at']
+            city = cities.setdefault(location['city'], {'city': location['city'], 'count': 0,
+                'x': round(left + lon * x_scale, 1), 'y': round(top - lat * y_scale, 1)})
+            city['count'] += 1
+    return {'id': outline['id'], 'cities': list(cities.values())}
+
+
 def search_words(text):
     """Fold accents, case and punctuation. Mirrored in stadium_catalogue.js."""
     text = unicodedata.normalize('NFKD', text)

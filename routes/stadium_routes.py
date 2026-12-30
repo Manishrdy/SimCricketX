@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from services.stadium_tuning import (create_personal, adopt, playable_stadium, capture_baselines, default_settings, validate_settings, official_baselines, propagate_official_revision,
     reactivate, stadium_usage)
 from services.legacy_grounds import edit_ground, ground_label, ground_team, pitch_choices
-from services.stadiums import (visible_stadiums, accessible_stadium, stadium_dict,
+from services.stadiums import (country_map, visible_stadiums, accessible_stadium, stadium_dict,
     current_profile, neutral_profile, validate_profile, BOUNDARIES, temperature_wear_multiplier,
     official_locations, stadium_search_text, stadium_matches)
 from engine.ground_config import get_pitch_options
@@ -88,8 +88,14 @@ def register_stadium_routes(app):
                 and filters['country'] in ('', row['location']['country'])
                 and filters['pitch'] in ('', row['pitch_defaults']['T20']))
             groups.setdefault(row['location']['country'], []).append(row)
+        countries = [{'name': name, 'grounds': grounds, 'matches': sum(s['match'] for s in grounds),
+                      'added': sum(s['in_my_stadiums'] for s in grounds),
+                      'map': country_map(name, [s['location'] for s in grounds])}
+                     for name, grounds in sorted(groups.items(), key=lambda g: (g[0] == 'Other grounds', g[0]))]
+        # Countries first, then one country with its map, or matches across all.
+        view = 'country' if filters['country'] else 'results' if filters['q'] or filters['pitch'] else 'gallery'
         return render_template('stadiums.html', stadiums=rows, active_kind=kind, filters=filters,
-            groups=sorted(groups.items(), key=lambda g: (g[0] == 'Other grounds', g[0])),
+            groups=countries, view=view, gallery=sorted(countries, key=lambda c: (c['map'] is None, -len(c['grounds']))),
             pitches=sorted({s['pitch_defaults']['T20'] for s in rows}),
             match_count=sum(s['match'] for s in rows), collection_counts=counts, retired=retired)
 

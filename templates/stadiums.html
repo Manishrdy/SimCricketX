@@ -1,5 +1,12 @@
 {% extends "layout.html" %}
 {% from 'partials/stadium_ground.html' import ground %}
+{% macro outline(map, size='') %}
+{% set sprite = url_for('static', filename='images/stadium-maps.svg') ~ '#' ~ map.id %}
+<svg class="country-map {{ size }}" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+  <use class="map-edge" href="{{ sprite }}" width="240" height="200"/><use class="map-land" href="{{ sprite }}" width="240" height="200"/>
+  {% for c in map.cities %}<g class="map-pin" data-city="{{ c.city }}" data-count="{{ c.count }}">{% if size %}<circle class="map-pin-area" cx="{{ c.x }}" cy="{{ c.y }}" r="8"/>{% endif %}<circle class="map-pin-dot" cx="{{ c.x }}" cy="{{ c.y }}" r="{{ 3.4 if c.count > 1 else 2.6 }}"/></g>{% endfor %}
+</svg>
+{% endmacro %}
 {% block title %}Stadiums · SimCricketX{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/stadiums.css') }}">{% endblock %}
 {% block content %}
@@ -23,29 +30,42 @@
     <div class="grounds-search-field"><label class="sr-only" for="ground-query">{{ 'Search grounds by name or team' if active_kind == 'legacy' else 'Search stadiums by name, city or country' }}</label><span aria-hidden="true">⌕</span><input id="ground-query" name="q" value="{{ filters.q }}" placeholder="{{ 'Search ground or team' if active_kind == 'legacy' else 'Search name, city or country' }}" type="search" autocomplete="off"></div>
     {% if active_kind == 'official' %}
     <label class="sr-only" for="ground-country">Country</label>
-    <select id="ground-country" name="country"><option value="">All countries</option>{% for country, _ in groups %}<option {% if filters.country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}</select>
+    <select id="ground-country" name="country"><option value="">All countries</option>{% for group in groups %}<option {% if filters.country == group.name %}selected{% endif %}>{{ group.name }}</option>{% endfor %}</select>
     <label class="sr-only" for="ground-pitch">T20 pitch</label>
     <select id="ground-pitch" name="pitch"><option value="">Any T20 pitch</option>{% for pitch in pitches %}<option value="{{ pitch }}" {% if filters.pitch == pitch %}selected{% endif %}>{{ pitch }} pitch</option>{% endfor %}</select>
     <label class="sr-only" for="ground-sort">Sort stadiums</label>
-    <select id="ground-sort" data-js-only hidden><option value="">Group by country</option><option value="name">Name A–Z</option><option value="short">Shortest boundaries</option><option value="long">Longest boundaries</option></select>
+    <select id="ground-sort" data-js-only hidden><option value="">Sort: by country</option><option value="name">Name A–Z</option><option value="short">Shortest boundaries</option><option value="long">Longest boundaries</option></select>
     {% endif %}
     <button type="submit" data-no-js>Search</button>
   </form>
-  <div class="grounds-results"><p role="status" aria-live="polite" data-results>{{ match_count }} {{ 'stadium' if match_count == 1 else 'stadiums' }}</p>
-    <div><a class="grounds-reset" href="{{ url_for('stadiums', kind=active_kind) }}" {% if not filtering %}hidden{% endif %}>Clear filters</a>{% if active_kind == 'official' %}<button class="grounds-expand" type="button" data-js-only hidden>Expand all</button>{% endif %}</div></div>
+  <div class="grounds-results"><p role="status" aria-live="polite" data-results>{{ match_count }} {{ 'stadium' if match_count == 1 else 'stadiums' }}{% if active_kind == 'official' and view == 'gallery' %} in {{ groups|length }} countries and regions{% endif %}</p>
+    <div><a class="grounds-reset" href="{{ url_for('stadiums', kind=active_kind) }}" {% if not filtering %}hidden{% endif %}>Clear filters</a></div></div>
   {% endif %}
   <p class="grounds-update-status sr-only" role="status" aria-live="polite"></p>
 
   {% if active_kind == 'official' %}
-  <div class="ground-groups">
-  {% for country, grounds in groups %}
-  {% set matches = grounds|selectattr('match')|list|length %}
-  <details class="ground-group" data-country="{{ country }}" {% if filtering and matches %}open{% endif %} {% if not matches %}hidden{% endif %}>
-    <summary><span>{{ country }}</span><span class="ground-group-count">{{ matches }}</span></summary>
+  <ul class="country-gallery" {% if view != 'gallery' %}hidden{% endif %}>
+  {% for group in gallery %}
+  <li><a class="country-card" href="{{ url_for('stadiums', kind='official', country=group.name) }}" data-country="{{ group.name }}">
+    <span class="country-card-art">{% if group.map %}{{ outline(group.map) }}{% else %}{{ ground() }}{% endif %}</span>
+    <span class="country-card-copy"><strong>{{ group.name }}</strong><span>{{ group.grounds|length }} {{ 'stadium' if group.grounds|length == 1 else 'stadiums' }}</span></span>
+    <span class="country-card-added" data-added="{{ group.added }}" {% if not group.added %}hidden{% endif %}>{{ group.added }} added</span>
+  </a></li>
+  {% endfor %}
+  </ul>
+  <div class="ground-groups" data-view="{{ view }}" {% if view == 'gallery' %}hidden{% endif %}>
+  {% for group in groups %}
+  {% set country = group.name %}
+  <section class="ground-group" data-country="{{ country }}" aria-label="{{ country }}" {% if not group.matches %}hidden{% endif %}>
+    <header class="ground-group-head"><a class="ground-back" href="{{ url_for('stadiums', kind='official') }}"><span aria-hidden="true">←</span> All countries</a><h2 tabindex="-1">{{ country }}</h2><span class="ground-group-count">{{ group.matches }}</span></header>
+    {% if group.map %}
+    {% set where = group.map.cities|length ~ (' city' if group.map.cities|length == 1 else ' cities') %}
+    <figure class="ground-map" aria-hidden="true"><div class="ground-map-stage">{{ outline(group.map, 'is-large') }}</div><figcaption data-default="{{ where }}">{{ where }}</figcaption></figure>
+    {% endif %}
     <ul class="ground-rows">
-    {% for s in grounds %}
+    {% for s in group.grounds %}
     {% set d = s.dimensions_m %}{% set straight = (d.straight_a + d.straight_b) / 2 %}{% set square = (d.square_a + d.square_b) / 2 %}
-    <li class="ground-row" data-ground data-search="{{ s.search }}" data-country="{{ country }}" data-pitch="{{ s.pitch_defaults.T20 }}" data-size="{{ straight + square }}" {% if not s.match %}hidden{% endif %}>
+    <li class="ground-row" data-ground data-search="{{ s.search }}" data-country="{{ country }}" data-city="{{ s.location.city }}" data-pitch="{{ s.pitch_defaults.T20 }}" data-size="{{ straight + square }}" {% if not s.match %}hidden{% endif %}>
       <div class="ground-row-main"><a href="{{ url_for('stadium_detail', stadium_id=s.id) }}">{{ s.name }}</a><span>{{ s.location.city }}<span class="ground-row-country">{{ ' · ' if s.location.city }}{{ country }}</span></span></div>
       <dl class="ground-row-facts"><div><dt>T20 pitch</dt><dd>{{ s.pitch_defaults.T20 }}</dd></div><div><dt>Straight / square</dt><dd>{{ '%g' % straight }} / {{ '%g' % square }} m</dd></div></dl>
       {% if current_user.is_admin %}<a class="ground-edit-link" href="{{ url_for('stadium_detail',stadium_id=s.id) }}#stadium-editor" aria-label="Edit {{ s.name }}">Edit</a>{% endif %}
@@ -57,7 +77,7 @@
     </li>
     {% endfor %}
     </ul>
-  </details>
+  </section>
   {% endfor %}
   </div>
   <ul class="ground-rows ground-flat" hidden></ul>

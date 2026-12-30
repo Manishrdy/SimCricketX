@@ -132,9 +132,50 @@ def test_catalogue_groups_every_ground_by_country(app, qa):
     groups = page.select('.ground-group')
     names = [group['data-country'] for group in groups]
     assert names == sorted(names) and 'Other grounds' not in names
-    assert not any(group.has_attr('open') for group in groups)
     for group in groups:
         assert int(group.select_one('.ground-group-count').get_text()) == len(group.select('.ground-row'))
+
+
+def test_every_country_has_an_outline_with_its_grounds_on_it():
+    import re
+    from pathlib import Path
+    from services.stadiums import country_map, official_locations
+    sprite = set(re.findall('<symbol id="([^"]+)"', Path('static/images/stadium-maps.svg').read_text()))
+    countries = {}
+    for location in official_locations().values():
+        countries.setdefault(location['country'], []).append(location)
+    for country, locations in countries.items():
+        outline = country_map(country, locations)
+        assert outline['id'] in sprite, country
+        assert sum(c['count'] for c in outline['cities']) == len(locations)
+        # A swapped or mistyped coordinate lands outside the 240 x 200 map.
+        assert all(8 <= c['x'] <= 232 and 8 <= c['y'] <= 192 for c in outline['cities']), country
+    assert country_map('Atlantis', []) is None
+    # India must keep its official borders, which reach 37 degrees north.
+    path = re.search('<symbol id="india".*? d="([^"]+)"', Path('static/images/stadium-maps.svg').read_text()).group(1)
+    north = min(float(y) for y in re.findall(r'[ML][\d.]+ ([\d.]+)', path))
+    marker = country_map('India', [{'city': 'North', 'at': [37.05, 76]}])['cities'][0]
+    assert abs(marker['y'] - north) < 1
+
+
+def test_catalogue_opens_on_the_country_gallery(app, qa):
+    from bs4 import BeautifulSoup
+    source = Stadium.query.filter_by(slug='wankhede').one()
+    qa.post(f'/api/stadiums/{source.id}/adopt', json={'revision': 1})
+    page = _catalogue_page(qa)
+    cards = page.select('.country-card')
+    assert len(cards) == 23 and cards[0]['data-country'] == 'India'
+    assert '27 stadiums' in cards[0].get_text()
+    assert [c['data-country'] for c in cards if not c.select_one('.country-card-added').has_attr('hidden')] == ['India']
+    assert page.select_one('.ground-groups').has_attr('hidden')
+    # The card is a plain link, so countries also open without JavaScript.
+    response = qa.get(cards[1]['href'])
+    opened = BeautifulSoup(response.data, 'html.parser')
+    assert opened.select_one('.ground-groups')['data-view'] == 'country'
+    assert not opened.select_one('.ground-groups').has_attr('hidden')
+    assert opened.select_one('.country-gallery').has_attr('hidden')
+    assert [g['data-country'] for g in opened.select('.ground-group') if not g.has_attr('hidden')] == [cards[1]['data-country']]
+    assert _catalogue_page(qa, 'kind=official&q=mumbai').select_one('.ground-groups')['data-view'] == 'results'
 
 
 @pytest.mark.parametrize('query,expected', [

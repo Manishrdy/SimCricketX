@@ -1,3 +1,13 @@
+[3.0.8] 2026-12-30
+- Redesigned the official stadium catalogue as a gallery of country maps with a marker for each stadium's city. Open a country to see its larger map beside its stadiums.
+- Added instant stadium search by name, city or country, with country and pitch filters and sorting by name or boundary size.
+- Added Reactivate for retired stadiums, in a new section under My stadiums. Adding an official ground you had retired now restores your copy with its settings instead of failing.
+- Added a Legacy grounds tab on the Stadiums page for the original home grounds of older teams. Their name and pitch can be edited there, and changes apply to future matches wherever the ground is used.
+- Legacy grounds can now be selected for tournaments, tours and matches, and keep their original match conditions. New teams still need a stadium from My stadiums.
+- Stadiums can no longer be retired, or teams with a legacy ground deleted, while an unfinished tournament or tour uses the ground.
+- Interrupted commentary uploads are now handled cleanly, and a match is no longer archived if saving its commentary fails.
+- Added an admin page to preview and selectively delete unverified accounts by registration date.
+
 [3.0.7] 2026-12-20
 - Removed the 100 ms pause between deliveries in T10, T20, List A and The Hundred. All five formats now advance as soon as the next ball is ready.
 - Added delivery speeds and bowling variations to ball-by-ball commentary. Fixed a duplicate innings heading on free hits after no-balls.
