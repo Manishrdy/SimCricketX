@@ -8,6 +8,118 @@ on:
   workflow_dispatch:
 
 jobs:
+  tests:
+    name: Tests (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # general-N: every ordinary test file, dealt round-robin.
+        # identity: needs the QA accounts plugin.
+        # fc-N: the First-Class calibration cohorts, half an hour if run as one.
+        # A group's number must stay within the totals in "Pick this group's tests".
+        group: [general-1, general-2, general-3, general-4, general-5, identity, fc-1, fc-2, fc-3]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Pick this group's tests
+      env:
+        GROUP: ${{ matrix.group }}
+      run: |
+        # Gitignored, so missing from a fresh checkout.
+        mkdir -p data/matches test-results
+        python - <<'PY'
+        import glob, os, subprocess, sys
+        GENERAL, FC = 5, 3
+        cohorts = "tests/test_fc_match_calibration.py::test_fc_full_match_distribution"
+        kind, _, number = os.environ["GROUP"].partition("-")
+        files = sorted(glob.glob("tests/test_*.py"))
+        identity = [f for f in files if f.startswith("tests/test_identity_")]
+        options = []
+        if kind == "identity":
+            chosen = identity
+        elif kind == "fc":
+            listing = subprocess.run(
+                [sys.executable, "-m", "pytest", "-o", "addopts=", "-q", "--collect-only", cohorts],
+                check=True, capture_output=True, text=True).stdout
+            cases = [line for line in listing.splitlines() if line.startswith(cohorts)]
+            chosen = cases[int(number) - 1::FC]
+        else:
+            options = ["--deselect", cohorts]
+            chosen = [f for f in files if f not in identity][int(number) - 1::GENERAL]
+        if not chosen:
+            sys.exit("no tests selected")
+        with open("test-args.txt", "w") as out:
+            out.write("\n".join(options + chosen) + "\n")
+        print("\n".join(chosen))
+        PY
+
+    # Run every test and report every failure: pytest.ini's addopts stop after
+    # 5 failures and add coverage, so they are replaced here. -v prints each test
+    # name as it finishes, so a killed job still shows where it stopped.
+    # The plugin goes on the command line: pytest ignores -p inside an @file.
+    - name: Run tests
+      env:
+        PLUGIN: ${{ matrix.group == 'identity' && '-p tests.qa_accounts_plugin' || '' }}
+      run: |
+        set +e
+        python -m pytest $PLUGIN -o addopts="" -o console_output_style=classic --strict-markers --disable-warnings \
+          -p no:cacheprovider -v -rfE --tb=short --durations=25 \
+          --junitxml=test-results/junit.xml @test-args.txt 2>&1 | tee test-results/pytest.log
+        status=${PIPESTATUS[0]}
+        grep -E "^(FAILED|ERROR) " test-results/pytest.log | sort -u > test-results/failed-tests.txt
+        {
+          echo "## ${{ matrix.group }}"
+          tail -n 1 test-results/pytest.log
+          echo
+          echo "Failing tests: $(wc -l < test-results/failed-tests.txt)"
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit $status
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-results-${{ matrix.group }}
+        path: test-results/
+
+  test-summary:
+    name: All failing tests
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download test results
+      uses: actions/download-artifact@v4
+      with:
+        pattern: test-results-*
+        path: all-results
+
+    - name: List every failing test
+      run: |
+        cat all-results/*/failed-tests.txt 2>/dev/null | sort -u > failed-tests.txt || true
+        {
+          echo "## Failing tests across all groups: $(wc -l < failed-tests.txt)"
+          echo
+          echo '```'
+          cut -c1-220 failed-tests.txt
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
   lint:
     name: Code Quality
     runs-on: ubuntu-latest
