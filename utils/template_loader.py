@@ -14,7 +14,9 @@ restart on every saved .py file would drop them.
 
 Instead the loader remembers every template source. While the loaded modules
 still match the disk, templates load and hot-reload normally. Once one has
-changed, the remembered sources are served until the process restarts.
+changed, the remembered sources are served until the process restarts. The
+modules are only checked when a template differs from its remembered source:
+checking takes a stat per module, too slow to repeat on every render.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import time
 
 from jinja2 import FileSystemLoader, TemplateNotFound
 
@@ -49,9 +52,11 @@ class CodeSyncedLoader(FileSystemLoader):
         super().__init__(searchpath)
         self._root = root
         self._mtimes: dict[str, int] = {}
+        self._booted_ns = 0
         self._stale = False
         self._sources = {}
         self.code_is_stale()  # record the modules imported so far
+        self._booted_ns = time.time_ns()
         for name in self.list_templates():
             try:
                 self._sources[name] = super().get_source(None, name)[:2]
@@ -67,7 +72,10 @@ class CodeSyncedLoader(FileSystemLoader):
                 mtime = os.stat(path).st_mtime_ns
             except OSError:
                 mtime = -1  # deleted or renamed
-            if self._mtimes.setdefault(path, mtime) != mtime:
+            # A module imported after boot has no recorded mtime, so one that
+            # was written since boot counts as changed.
+            late = self._booted_ns and path not in self._mtimes and mtime > self._booted_ns
+            if late or self._mtimes.setdefault(path, mtime) != mtime:
                 self._stale = True
                 logger.warning(
                     "%s changed after this server started. Templates are frozen "
@@ -77,9 +85,14 @@ class CodeSyncedLoader(FileSystemLoader):
         return False
 
     def get_source(self, environment, template):
-        if self.code_is_stale() and template in self._sources:
-            source, filename = self._sources[template]
-            return source, filename, lambda: True
-        source, filename, unchanged = super().get_source(environment, template)
+        remembered = self._sources.get(template)
+        try:
+            source, filename, unchanged = super().get_source(environment, template)
+        except TemplateNotFound:
+            if remembered and self.code_is_stale():
+                return (*remembered, lambda: True)
+            raise
+        if remembered and source != remembered[0] and self.code_is_stale():
+            return (*remembered, lambda: True)
         self._sources[template] = source, filename
-        return source, filename, lambda: self.code_is_stale() or unchanged()
+        return source, filename, lambda: unchanged() or self.code_is_stale()

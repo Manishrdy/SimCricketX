@@ -73,6 +73,29 @@ def test_deleted_module_counts_as_changed(project):
     assert render(env) == "old official"
 
 
+def test_module_imported_and_changed_after_boot_counts_as_changed(project, monkeypatch):
+    env = make_env(project)
+    late = types.ModuleType("late_demo")
+    late.__file__ = str(project / "late_demo.py")
+    (project / "late_demo.py").write_text("")
+    monkeypatch.setitem(sys.modules, "late_demo", late)
+    write(project / "templates" / "page.html", "new {{ filters.q }}", 2000)
+    assert render(env) == "old official"
+
+
+def test_template_removed_with_its_route_still_renders(project):
+    env = make_env(project)
+    write(project / "routes_demo.py", "changed", 2000)
+    (project / "templates" / "page.html").unlink()
+    assert render(env) == "old official"
+
+
+def test_unchanged_templates_never_scan_the_modules(project, monkeypatch):
+    env = make_env(project)
+    monkeypatch.setattr(env.loader, "code_is_stale", lambda: pytest.fail("scanned"))
+    assert render(env) == render(env) == "old official"
+
+
 def test_app_uses_the_loader(app):
     assert isinstance(app.jinja_loader, CodeSyncedLoader)
     assert "stadiums.html" in app.jinja_loader._sources
