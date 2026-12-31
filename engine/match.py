@@ -356,6 +356,7 @@ class Match(CaptaincyMixin, HundredPresentation):
         self.current_non_striker = self.batting_team[1]
         self.current_bowler = None
         self.bowler_selected_for_over = -1
+        self.bowler_announcement_due = False
         self.remaining_batter_indices = set(range(2, len(self.batting_team)))
         # Add bowling pattern detection
         self.bowling_pattern = self._detect_bowling_pattern()
@@ -1284,6 +1285,7 @@ class Match(CaptaincyMixin, HundredPresentation):
                 return {"error": "Selected bowler cannot bowl consecutive overs"}, 400
             self.current_bowler = selected_bowler
             self.bowler_selected_for_over = self.current_over
+            self.bowler_announcement_due = True
             self._ensure_current_bowler_stats_entry()
             result = {
                 "success": True,
@@ -3178,6 +3180,7 @@ class Match(CaptaincyMixin, HundredPresentation):
         # which is what forces the new pick.
         self.current_bowler = None
         self.bowler_selected_for_over = -1
+        self.bowler_announcement_due = False
         self.remaining_batter_indices = set(range(2, len(self.batting_team)))
         self.lista_bowler_plan = {}
         self.lista_plan_innings = None
@@ -7806,6 +7809,12 @@ class Match(CaptaincyMixin, HundredPresentation):
                         )
                 self._ensure_current_bowler_stats_entry()
                 self.bowler_selected_for_over = self.current_over
+                self.bowler_announcement_due = True
+            # Announce once per selection, whether picked above or by the user in
+            # manual mode. A no-ball leaves current_ball at 0, so firing on every
+            # ball 0 would repeat the header on the free hit.
+            if self.bowler_announcement_due:
+                self.bowler_announcement_due = False
                 if self.is_hundred:
                     self._hundred_bowler_announcement()
                 elif self.current_over == 0:
@@ -10648,6 +10657,7 @@ class Match(CaptaincyMixin, HundredPresentation):
             "batter_idx": list(self.batter_idx),
             "remaining_batter_indices": sorted(self.remaining_batter_indices),
             "bowler_selected_for_over": self.bowler_selected_for_over,
+            "bowler_announcement_due": self.bowler_announcement_due,
             "striker": self.current_striker["name"] if self.current_striker else None,
             "non_striker": self.current_non_striker["name"] if self.current_non_striker else None,
             "bowler": self.current_bowler["name"] if self.current_bowler else None,
@@ -10772,6 +10782,7 @@ class Match(CaptaincyMixin, HundredPresentation):
         self.batter_idx = list(snap.get("batter_idx", [0, 1]))
         self.remaining_batter_indices = set(snap.get("remaining_batter_indices", []))
         self.bowler_selected_for_over = snap.get("bowler_selected_for_over", -1)
+        self.bowler_announcement_due = snap.get("bowler_announcement_due", False)
 
         self.batsman_stats = snap.get("batsman_stats") or {}
         self.bowler_stats = snap.get("bowler_stats") or {}

@@ -238,3 +238,31 @@ def test_next_ball_handles_missing_bowler_stats(app_client, monkeypatch):
     assert response.get("error") is None
     assert missing_bowler in match.bowler_stats
     assert match.bowler_stats[missing_bowler]["runs"] == 1
+
+
+@pytest.mark.parametrize("simulation_mode", ["auto", "manual"])
+@pytest.mark.parametrize("match_format", ["T20", "ListA"])
+def test_each_bowler_is_announced_once_per_over(monkeypatch, match_format, simulation_mode):
+    data = _build_match_data("announcements", simulation_mode)
+    data["match_format"] = match_format
+    match = match_module.Match(data)
+    dot = {"runs": 0, "batter_out": False, "is_extra": False, "wicket_type": None, "description": "Defended."}
+    no_ball = {"runs": 1, "batter_out": False, "is_extra": True, "extra_type": "No Ball",
+               "wicket_type": None, "description": "Overstepped."}
+    # Every over opens with a no-ball, so ball 0 is bowled twice.
+    monkeypatch.setattr(match_module, "calculate_outcome", lambda **_kw: dict(
+        no_ball if match.current_ball == 0 and not match.free_hit_active else dot))
+
+    lines = []
+    while match.current_over < 3:
+        response = match.next_ball()
+        assert "error" not in response, response
+        if response.get("decision_required"):
+            option = match.pending_decision["options"][0]
+            assert match.submit_pending_decision(option["index"])[1] == 200
+        else:
+            lines.append(response.get("commentary", ""))
+    text = "\n".join(lines)
+    assert text.count("will open the attack for") == 1
+    assert text.count("will bowl the opening over for") == 1
+    assert text.count("is into the attack.") == 2
