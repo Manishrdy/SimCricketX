@@ -4,12 +4,14 @@ import pytest
 
 from database.models import Tournament, TournamentFixture, TournamentTeam
 from engine.tournament_engine import TournamentEngine
+from tests.test_tournament_routes import selected_stadiums
 
 
 def create_series(client, teams, count):
     payload = {
         "name": "Bounded series", "mode": "custom_series", "match_format": "T20",
         "team_ids": [team.id for team in teams],
+        "stadium_ids": selected_stadiums(teams[0]),
     }
     if count is not None:
         payload["series_matches"] = count

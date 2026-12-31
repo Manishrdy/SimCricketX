@@ -553,30 +553,38 @@ def test_retention_rules(app, alice, boss, media_dir):
     alice_client.delete(f"/api/community/posts/{deleted}")
     as_user(app, boss).post(f"/api/admin/community/posts/{private}/moderate", json={"action": "status", "value": "closed"})
 
+    pinned = create(app, alice, title="Pinned post that outlives the window").get_json()["post"]["id"]
+    CommunityPost.query.filter_by(public_id=pinned).one().is_pinned = True
+    db.session.commit()
+
     # Nothing is due yet.
     community_retention.run_cleanup()
     assert CommunityImage.query.filter_by(public_id=orphan_id).count() == 1
-    assert CommunityPost.query.count() == 2
+    assert CommunityPost.query.count() == 3
+    community_retention.run_cleanup(now=datetime.utcnow() + timedelta(days=29))
+    assert CommunityPost.query.count() == 3
 
-    later = datetime.utcnow() + timedelta(days=91)
+    later = datetime.utcnow() + timedelta(days=31)
     stats = community_retention.run_cleanup(now=later)
-    assert stats["orphan_uploads"] == 1 and stats["deleted_posts"] == 1 and stats["private_posts"] == 1
-    assert CommunityPost.query.count() == 0
+    assert stats["aged_posts"] == 2
+    assert [p.public_id for p in CommunityPost.query.all()] == [pinned]
     assert CommunityImage.query.count() == 0
 
 
-def test_private_posts_of_deleted_accounts_are_purged(app, boss):
+def test_posts_of_deleted_accounts_follow_the_normal_window(app, boss):
     temp = make_user("temp@example.com", name="Temp")
-    create(app, temp, visibility="private")
+    private = create(app, temp, visibility="private").get_json()["post"]["id"]
     public = create(app, temp, title="Public question from a leaving user").get_json()["post"]["id"]
     db.session.delete(db.session.get(User, "temp@example.com"))
     db.session.commit()
     community_retention.run_cleanup()
     remaining = CommunityPost.query.all()
-    assert [p.public_id for p in remaining] == [public]
-    assert remaining[0].author_id is None
+    assert {p.public_id for p in remaining} == {private, public}
+    assert all(p.author_id is None for p in remaining)
     page = as_user(app, boss).get(f"/community/p/{public}")
     assert b"[deleted user]" in page.data
+    community_retention.run_cleanup(now=datetime.utcnow() + timedelta(days=31))
+    assert CommunityPost.query.count() == 0
 
 
 # ── Migrations ───────────────────────────────────────────────────────────────

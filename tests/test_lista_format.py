@@ -111,14 +111,16 @@ def _mute_match_print(monkeypatch):
         # middle overs), so average settles slightly below the old band floor.
         # Recoverable collapse pressure moves this seam-heavy XI's eight-seed
         # mean from 312.4 to 323.6. Keep this a coarse smoke band; the balanced
-        # attack's authoritative 280-320 target in test_scoring_calibration is
-        # unchanged (314.2 on its sixteen seeds).
-        ("Hard", 265, 330, 265),
-        ("Flat", 320, 370, 285),
+        # attack's authoritative target in test_scoring_calibration is
+        # separate.
+        # Hard, Flat and Dead moved up on 2026-12-12, when batting runs were
+        # raised 5%: this XI now averages about 347, 389 and 404.
+        ("Hard", 280, 365, 265),
+        ("Flat", 335, 410, 285),
         # Dead: LISTA_RUN_FACTORS["Dead"] corrected from 0.68 → 1.18 to align
         # with _LISTA_PITCH_PAR_FACTORS["Dead"] = 1.18 (~342 expected).
         # Dead is a batting paradise; it must score above Hard, not below Green.
-        ("Dead", 300, 380, 270),
+        ("Dead", 315, 425, 270),
         ("Green", 150, 250, 230),
         # Dry's ceiling was raised from 250 on 2026-08-16, when ListA gained
         # per-bowling-style wicket_factors. This squad fields 5 seamers to 2

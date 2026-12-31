@@ -265,6 +265,9 @@ def test_live_rain_reduced_chase_records_nrr_metadata(app, qa, monkeypatch):
     fixture = tournament.fixtures[0]
     monkeypatch.setattr(weather, 'generate_weather_script', lambda *a, **kw: {
         'forecast': 'rain_around', 'events': [{'at_global_over': 23, 'overs_lost': 7}]})
+    # Fixed so the result can't depend on earlier tests: a tie would go to a
+    # super over, which _play_out does not play.
+    random.seed(1)
     match_id = _setup(client, fixture, teams)
     _play_out(client, match_id)
     db.session.expire_all()
