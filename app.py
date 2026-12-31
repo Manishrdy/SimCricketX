@@ -549,6 +549,9 @@ def create_app():
     global _backup_scheduler_started, MAINTENANCE_MODE, IP_WHITELIST_MODE
     # --- Flask setup ---
     app = Flask(__name__)
+    # Never render newer templates with older routes (GitHub #224).
+    from utils.template_loader import CodeSyncedLoader
+    app.jinja_loader = CodeSyncedLoader(os.path.join(app.root_path, app.template_folder))
     app.extensions["match_store"] = MATCH_STORE
     from middleware.request_timing import install_request_timing
     install_request_timing(app)
