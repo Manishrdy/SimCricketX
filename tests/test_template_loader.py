@@ -3,6 +3,7 @@
 
 import os
 import sys
+import time
 import types
 
 import pytest
@@ -77,7 +78,8 @@ def test_module_imported_and_changed_after_boot_counts_as_changed(project, monke
     env = make_env(project)
     late = types.ModuleType("late_demo")
     late.__file__ = str(project / "late_demo.py")
-    (project / "late_demo.py").write_text("")
+    # Explicitly after boot: Linux file times can lag the clock by a few ms.
+    write(project / "late_demo.py", "", time.time() + 1)
     monkeypatch.setitem(sys.modules, "late_demo", late)
     write(project / "templates" / "page.html", "new {{ filters.q }}", 2000)
     assert render(env) == "old official"
