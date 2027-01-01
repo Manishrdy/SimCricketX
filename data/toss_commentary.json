@@ -1,0 +1,121 @@
+{
+  "_help": "Toss broadcast wording. Add variants to any list; keep the placeholders. {stadium} {team} {opp} {captain}. pitch_report is keyed by pitch; winner_speech is keyed '<Bat|Bowl>_<batting|seam|spin>' when the choice follows the conditions, or '<Bat|Bowl>_against' when it does not; loser_speech is keyed by the winner's decision.",
+  "pitch_groups": {
+    "Flat": "batting", "Dead": "batting", "Hard": "batting", "Green": "seam", "Dry": "spin"
+  },
+  "pitch_report": {
+    "Flat": [
+      "This is a flat one at {stadium}, true and even in bounce, and the batters will be delighted with what they see. Bowlers will have to work for everything today.",
+      "A belter of a surface here at {stadium}. Hard, flat and even, with very little for the bowlers, so big scores are on the cards.",
+      "Not much in this pitch for the bowlers at all: it is flat, the bounce is consistent and the ball should come onto the bat nicely.",
+      "The groundstaff have produced a proper batting track at {stadium}. Even bounce, no demons, and the bowlers will need patience and skill.",
+      "Look at that, flat as a pancake. Strokeplay will be rewarded and anything short or wide is going to be punished."
+    ],
+    "Dead": [
+      "It is a lifeless surface at {stadium} with nothing in it for the bowlers, so strap in because the runs should flow.",
+      "Very, very flat and slow to react, this one. A batting festival waiting to happen, and the bowlers will need to get creative.",
+      "Honestly, there is not much life in this pitch at all. It is dead, the ball will not do much, and the batters will fancy a long stay.",
+      "The pitch here at {stadium} looks like it has given up the ghost: no pace, no turn, no movement, just runs on offer.",
+      "A real featherbed. The bowlers will have to rely on pace changes and plans, because the surface is not going to help them."
+    ],
+    "Hard": [
+      "A hard, well-prepared surface at {stadium}, with true bounce and carry. Good for strokeplay, with a little something for the quicks early on.",
+      "It is firm underfoot and the ball should come on nicely. A fair contest, with a slight edge to the batters.",
+      "This looks like a good cricket wicket: hard, shiny, and the kind of pitch where good shots are rewarded and good balls get wickets.",
+      "Plenty of bounce and carry in this one at {stadium}. The batters can play their shots, but the bowlers will get something for hitting the right length.",
+      "Hard and true. There is pace and bounce for the quicks, and enough in it for the batters to feel confident of getting on top."
+    ],
+    "Green": [
+      "There is a healthy covering of grass here at {stadium}, and the seamers will have plenty to say early on. Runs will not come easily.",
+      "Plenty of green on the surface today. Expect lateral movement with the new ball, and the batters will need to be patient.",
+      "A proper seamer's pitch, this: grass, a touch of moisture, and the bowlers will be fancying their chances at {stadium}.",
+      "The pitch has a green tinge and a bit of life in it. The new ball could swing and seam, so the openers have a test ahead of them.",
+      "Bowlers will love this. There is grass on it, there is a bit of nip in the surface, and batting is going to be tough early."
+    ],
+    "Dry": [
+      "This one looks dry and a little dusty at {stadium}, with a few cracks showing. The spinners will be licking their lips.",
+      "A dry surface with variable bounce on offer. It should turn more and more as the game wears on.",
+      "Bare patches and a hint of dust here: not an easy track to score on, especially once it starts to spin.",
+      "The pitch is dry and a touch worn, and the ball is likely to grip and turn. Spin could play a big part in this match.",
+      "There is not much grass at all and plenty of cracks. Expect the slower bowlers to come into the game early and the bounce to get uneven."
+    ]
+  },
+  "fallback_pitch_report": [
+    "The groundstaff have prepared a surface at {stadium} that looks fair for both sides.",
+    "A decent-looking pitch at {stadium}, with something in it for both batters and bowlers."
+  ],
+  "winner_speech": {
+    "Bat_batting": [
+      "It looks a good surface, so we want to put runs on the board and take the pressure off ourselves.",
+      "We will bat. The pitch should be at its best now and we would like to make the most of it.",
+      "Good pitch, so we want to bat first and set a total that is out of reach for them.",
+      "It is a belter, so no real thought needed. Bat first, back our batters and see how many we can get.",
+      "We would like to use the best of the conditions, so we will have a bat and build a big score."
+    ],
+    "Bat_seam": [
+      "There is something in it for the bowlers early, but we think it will ease out, so we will bat and get through the new ball.",
+      "Yes, there is grass, but we back our batters to get through the first few overs and score well later.",
+      "It might be tough early, but runs on the board matter, so we will bat and show some patience.",
+      "We reckon this will get better to bat on, so we will weather the new ball and make a score.",
+      "A bit of a challenge, but our top order is in good form and we want to bat first."
+    ],
+    "Bat_spin": [
+      "This pitch is going to turn as the game goes on, so we want to bat first and let them bat last.",
+      "It is dry and will deteriorate, so we want runs on the board while the surface is at its best.",
+      "We would rather bat on this pitch now than in the fourth innings of a spinning track, so we will bat first.",
+      "The spinners will come into it later, so we want to score while it is still good for batting.",
+      "Batting last here could be tricky, so we will bat first and put them under pressure."
+    ],
+    "Bowl_batting": [
+      "It looks a very good surface, so we would rather bowl first and know exactly what we are chasing.",
+      "We will bowl. On a track like this, chasing with a target in front of us is the way to go.",
+      "It is a good pitch, so we want to see the target and then go after it.",
+      "Plenty of runs in this wicket, so we are happy to bowl first and chase it down.",
+      "We think the target will be chaseable on this surface, so we will have a bowl first."
+    ],
+    "Bowl_seam": [
+      "We will have a bowl. There is a bit in the pitch early and we want to make the most of it.",
+      "Looking at the grass, we are happy to bowl first and use the new ball.",
+      "There is some movement on offer, so we want to bowl first while it is doing a bit.",
+      "It is a seamer's wicket, so we will use it to our advantage and bowl.",
+      "Bowling first, no doubt. The conditions suit our quicks and we want to use them."
+    ],
+    "Bowl_spin": [
+      "We will bowl. The spinners will have a say on this and we would like to chase when the pitch is at its best.",
+      "It is dry and could turn, so we want our spinners in the game and a chase in the end.",
+      "We would rather bowl first, use the dry surface and bat second on whatever is left.",
+      "The pitch looks like it will help the spinners, so we will have a bowl and see what we can do.",
+      "Bowling first, we like the look of the surface for our spin attack."
+    ],
+    "Bat_against": [
+      "Our gut says bat. It is a bit of a gamble against what the pitch suggests, but we back our batters.",
+      "Some might bowl, but we want runs on the board. We back our batting line-up to get on top.",
+      "It is a bit of a punt on this surface, but we like batting first and setting the agenda.",
+      "The pitch might say one thing, but our plan is to bat first and see how it plays.",
+      "We have always liked setting a total, so we will bat and back our players to do the job."
+    ],
+    "Bowl_against": [
+      "It is maybe not the textbook call, but our bowlers are confident and we like chasing.",
+      "A bit of a punt perhaps, but we want to know what we are chasing, so we will bowl first.",
+      "Some might bat, but we trust our bowling attack and we would rather chase.",
+      "We have a plan for this pitch and it involves bowling first, so that is what we will do.",
+      "We like to chase, so we will back our bowlers and take it from there."
+    ]
+  },
+  "loser_speech": {
+    "Bat": [
+      "We would have bowled first as well. Happy to have them bat, and we will look to make early inroads.",
+      "That is fine by us. We fancy the conditions and our bowlers are ready.",
+      "Disappointing to lose the toss, but we will bowl well and see what happens.",
+      "It is not the end of the world. We will bowl first and look to put the pressure on early.",
+      "We were thinking of bowling anyway, so we will go out there and give it our best."
+    ],
+    "Bowl": [
+      "We would have batted first, but we will make the best of it and set a total they have to chase.",
+      "It gives our batters a chance to set the agenda, and we are looking forward to it.",
+      "We wanted to bat anyway, so let's get out there and put some runs on the board.",
+      "Not the toss we wanted, but we back our batting line-up to get a good score.",
+      "We will bat first and try to put a total on the board that is hard to chase."
+    ]
+  }
+}
